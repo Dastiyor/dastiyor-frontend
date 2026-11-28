@@ -230,5 +230,6 @@ From "Dastiyor website issues for development" (25 Nov 2026). State as of 27 Nov
 - `robots.txt` disallows `/provider/`, so public specialist profiles are not crawlable.
 - Guests still sign in before writing a response (rest of 1.2).
 - Website analytics for specialist selected, job done and review left (the app sends these and purchases) (6.4).
+- Session replay in the app (6.1): not wanted for now (user, 28 Nov 2026). The code is in but switched off (see Mobile release builds). To turn it on later: update the privacy policy and store privacy answers, test a store build that includes `@posthog/react-native-plugin` (Android release build too, for R8), set `EXPO_PUBLIC_POSTHOG_REPLAY=true` on EAS, enable replay in the PostHog project, and check recordings for unmasked personal data (names and task text are not masked).
 - `/mobile-app` screenshots show the app in Tajik; make Russian ones with `apps/mobile/goldie`.
 - Low priority: login state across tabs (4.8), loading states (4.9), Instagram in-app browser errors (4.10, read the error in PostHog first), banner at 360 px (4.14), menu opening `/mobile-app` (4.15), header rage clicks (4.16), category + city SEO pages (rest of 4.1).

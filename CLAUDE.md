@@ -76,6 +76,10 @@ PostgreSQL on Supabase — no local DB. `POSTGRES_PRISMA_URL` (pooled, runtime) 
 
 17 models in `prisma/schema.prisma`. Beyond the obvious ones: `ActionLog` (audit trail, written via `lib/audit.ts`), `VerificationCode` (phone/email OTP), `DeviceToken` (Expo push) and `PushSubscription` (web push VAPID) — two separate delivery paths, `Report` (user reports), `Category`/`SystemSetting` (admin-configurable data with no admin UI to configure it).
 
+### App push, reminders and rating
+
+The app asks for push permission only after a useful action (publishing a task, responding, sending a message, a paid provider switching alerts on) through `enablePush()` (`lib/push-registration.ts`); sign-in and launch register silently. A titled, unpublished task draft schedules a local reminder 24 hours after the last edit, only if push is already allowed (`lib/draft-reminder.ts`). The store rating sheet is asked once, after a review of 4+ stars (`lib/store-review.ts`).
+
 ### i18n and canonical data
 
 Locales: `ru` (default) and `tj`, selected by the `dastiyor_locale` cookie. Client components use `useTranslation()` from `lib/i18n`; server components use `getServerTranslation()` from `lib/i18n/server.ts`.
@@ -177,6 +181,8 @@ Supabase (required). Optional, each degrading gracefully when unset: Brevo (emai
 
 **PostHog data warehouse.** PostHog syncs the `analytics` schema daily (views over User/Task/Response/Payment/Subscription/SourcingRequest with no email, phone or message text) through the read-only `posthog_ro` role, which can read only those views. Synced tables are named `postgres.dastiyor.<view>` with **snake_case** columns (`created_at`, `task_id`); a view with no rows gets no table until it has one, so a query on it errors "Unknown table" until then. Setup SQL and the dashboard queries live in `docs/analytics/posthog.sql`. posthog-js ignores automated browsers (`navigator.webdriver`), so verify web events from a real browser, not Playwright/DevTools.
 
+**Server events.** The RevenueCat webhook sends `subscription_renewed` and `subscription_cancelled` (auto-renew switched off) through `lib/subscription-events.ts`, with `NEXT_PUBLIC_POSTHOG_KEY`; sandbox events are skipped. The app sends `install_attributed` (Android install referrer) and `deep_link_opened` (utm links; only the `dastiyor://` scheme opens the app).
+
 **Web events.** `lib/analytics.ts` sends the app's event names with `platform: 'web'`; keep names and properties in step with `apps/mobile/lib/analytics.ts` (both send `task_create_validation_failed` with the same rule names). Google/Apple web sign-ins are recorded through the `auth_event` cookie the callback sets (`lib/oauth-response.ts` → `components/Analytics.tsx`).
 
 ### Mobile release builds
@@ -186,6 +192,9 @@ Supabase (required). Optional, each degrading gracefully when unset: Brevo (emai
 - A local release build needs `ANDROID_HOME=$HOME/Library/Android/sdk` and `SENTRY_DISABLE_AUTO_UPLOAD=true` (no Sentry auth token locally): `npx expo prebuild --platform android --clean`, then `./gradlew :app:assembleRelease` in `android/`.
 - Gradle needs Java 17: `JAVA_HOME=/opt/homebrew/opt/openjdk@17` (Android Studio's bundled Java 25 fails).
 - **OTA runtimes follow the app version** (`runtimeVersion.policy: appVersion`). Builds in use: iOS 1.2.2, 1.2.1, 1.2.0 and 1.1.1, Android 1.2.2 (internal testing since 28 Nov 2026), iOS + Android 1.1.0. A JS-only change must be published to each: `eas update --branch production --environment production --platform all` at the current `app.json` version (`1.2.2`), then set `app.json` `version` to each older one in turn (`1.2.1`, `1.2.0` and `1.1.1` with `--platform ios`, `1.1.0` with `--platform all`) and `git checkout app.json` afterwards. A change that adds a native module needs a store build, not an OTA.
+- **Current JS runs on builds without the newer native modules.** `expo-store-review` and `@posthog/react-native-plugin` are in the source but not in any build made before 29 Nov 2026 (`expo-application` was already in them). Check `hasNativeModule()` (`lib/optional-native.ts`) or `NativeModules` before requiring such a package: Metro reports a package that throws on load as fatal, even inside try/catch.
+- **Sentry source maps for OTAs** are not uploaded by `eas update`. After *each* update (the next one overwrites `dist`), run `SENTRY_AUTH_TOKEN=… pnpm sourcemaps` from `apps/mobile`. `metro.config.js` uses `getSentryExpoConfig` for the debug IDs. Store builds upload nothing while the EAS variable `SENTRY_DISABLE_AUTO_UPLOAD=true` is set in the production environment.
+- **Session replay** is off until `EXPO_PUBLIC_POSTHOG_REPLAY=true` and replay is enabled in the PostHog project; the privacy policy and store privacy answers must cover it first. Inputs and images are masked; wrap any new `Text` showing a phone, code, email or message in `<MaskView>`.
 - **Android push needs Firebase** (project `dastiyor`, number 879800960695, the same one as Google sign-in; never delete it). `apps/mobile/app.config.js` adds `google-services.json` from the EAS file variable `GOOGLE_SERVICES_JSON` (production environment only; the `apk` profile inherits it) or a git-ignored local copy. The FCM V1 key is in the EAS Android credentials.
 
 ### App Store review (subscriptions)
@@ -210,7 +219,7 @@ From "Dastiyor website issues for development" (25 Nov 2026). State as of 27 Nov
 - App review (25 Nov 2026): Android push likely never worked; Firebase was set up and Android 1.2.2 (code 19) delivered a test push to a phone on 28 Nov 2026; the build is only in internal testing and still has to be promoted to production.
 - Telegram or WhatsApp support handle; support is still an email link (4.12).
 - Human legal translation of Terms and Privacy; both are Russian only.
-- Native-speaker proofreading of the new Tajik: `lib/i18n/pages/`, task templates, home page, `/mobile-app`, `/sourcing`, and the admin panel's `subscriptions.sales` strings.
+- Native-speaker proofreading of the new Tajik: `lib/i18n/pages/`, task templates, home page, `/mobile-app`, `/sourcing`, the admin panel's `subscriptions.sales` strings, and the app's `draftReminder` strings and `apps/mobile/locales/tg.json`.
 - Confirm support is staffed daily 9:00–22:00, as the site says.
 - Cancel the ad-like task "Сантехник" in the admin panel if still open (it showed on the home page).
 - Resubmit `https://www.dastiyor.com/sitemap.xml` in Google Search Console.
@@ -220,7 +229,6 @@ From "Dastiyor website issues for development" (25 Nov 2026). State as of 27 Nov
 - Help answers are outdated: they say Pro is bought through the payment partner and passwords are reset by email.
 - `robots.txt` disallows `/provider/`, so public specialist profiles are not crawlable.
 - Guests still sign in before writing a response (rest of 1.2).
-- Website analytics for specialist selected, job done and review left (the app sends these and purchases); subscription renewed and cancelled, from the RevenueCat webhook (6.4); install attribution (6.5).
-- Session replay in the app, likely needs a store build (6.1).
+- Website analytics for specialist selected, job done and review left (the app sends these and purchases) (6.4).
 - `/mobile-app` screenshots show the app in Tajik; make Russian ones with `apps/mobile/goldie`.
 - Low priority: login state across tabs (4.8), loading states (4.9), Instagram in-app browser errors (4.10, read the error in PostHog first), banner at 360 px (4.14), menu opening `/mobile-app` (4.15), header rage clicks (4.16), category + city SEO pages (rest of 4.1).

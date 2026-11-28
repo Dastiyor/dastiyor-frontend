@@ -14,6 +14,8 @@ import {
 import { Text } from '@/components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { goBack } from '@/lib/nav';
+import { enablePush } from '@/lib/push-registration';
+import { PROMPT_DELAY_MS } from '@/lib/constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
 import { useKeyboardAwareScroll } from '@/lib/useKeyboardAwareScroll';
@@ -68,6 +70,7 @@ export default function RespondScreen() {
       // here means there is nothing to re-render underneath.
       toast.show(r.sent, 'success');
       goBack();
+      setTimeout(enablePush, PROMPT_DELAY_MS);
     } catch (e) {
       const err = e as { code?: string; message: string };
       const msg = err.message ?? '';

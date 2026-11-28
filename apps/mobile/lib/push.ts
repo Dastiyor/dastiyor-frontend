@@ -51,6 +51,17 @@ function loadModule(name: string): any | null {
   }
 }
 
+/** Whether the permission prompt can still be shown: not yet allowed, not refused for good. */
+export async function canAskForPush(): Promise<boolean> {
+  if (isExpoGo()) return false;
+  try {
+    const settings = await loadModule('expo-notifications')?.getPermissionsAsync?.();
+    return !!settings && settings.status !== 'granted' && settings.canAskAgain !== false;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Android 13+ shows the permission prompt only once the app has a notification
  * channel, so create it first. A failure must not stop registration.
@@ -69,10 +80,11 @@ async function ensureAndroidChannel(Notifications: any): Promise<void> {
 }
 
 /**
- * Ask for permission and return the Expo push token, or null if unavailable
- * (web, simulator, denied permission, or native module not installed).
+ * The Expo push token, or null if unavailable (web, simulator, no permission,
+ * or native module not installed). Only `prompt: true` shows the system
+ * permission prompt; see lib/push-registration.ts for when that happens.
  */
-export async function getExpoPushToken(): Promise<string | null> {
+export async function getExpoPushToken({ prompt = false } = {}): Promise<string | null> {
   if (isExpoGo()) return null;
   const Notifications = loadModule('expo-notifications');
   const Device = loadModule('expo-device');
@@ -85,7 +97,7 @@ export async function getExpoPushToken(): Promise<string | null> {
     await ensureAndroidChannel(Notifications);
     const settings = await Notifications.getPermissionsAsync();
     let status = settings?.status;
-    if (status !== 'granted') {
+    if (status !== 'granted' && prompt && settings?.canAskAgain !== false) {
       const req = await Notifications.requestPermissionsAsync();
       status = req?.status;
       // Only an answer to the prompt, not every launch of an already-allowed app.
@@ -129,8 +141,8 @@ function getPlatform(): 'ios' | 'android' | undefined {
  * failure — push is a nice-to-have, never blocks the session.
  * Returns the token registered, or null if registration was skipped.
  */
-export async function registerForPushNotifications(): Promise<string | null> {
-  const token = await getExpoPushToken();
+export async function registerForPushNotifications(options?: { prompt?: boolean }): Promise<string | null> {
+  const token = await getExpoPushToken(options);
   if (!token) return null;
   try {
     await api.post('/api/push/register-device', { token, platform: getPlatform() });

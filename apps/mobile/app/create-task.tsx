@@ -14,6 +14,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { returnToTaskAfterSignIn } from '@/lib/auth-return';
 import { loadTaskDraft, saveTaskDraft, clearTaskDraft, type TaskDraft } from '@/lib/task-draft';
 import { looksLikeServiceAd } from '@/lib/service-ad';
+import { enablePush } from '@/lib/push-registration';
+import { PROMPT_DELAY_MS } from '@/lib/constants';
 import { goBack, replaceFromModal } from '@/lib/nav';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
@@ -178,7 +180,12 @@ export default function CreateTaskScreen() {
       const newId = created?.task?.id;
       Alert.alert(t.common.done, ct.published, [{
         text: t.common.ok,
-        onPress: () => (newId ? replaceFromModal({ pathname: '/task/[id]', params: { id: newId } }) : goBack()),
+        onPress: () => {
+          if (newId) replaceFromModal({ pathname: '/task/[id]', params: { id: newId } });
+          else goBack();
+          // Now there is something to be told about: responses to this task.
+          setTimeout(enablePush, PROMPT_DELAY_MS);
+        },
       }]);
     } catch (e) {
       const err = e as { code?: string; message: string; status?: number; serverError?: string };

@@ -12,6 +12,8 @@ import {
 import { Text } from '@/components/AppText';
 import { useLocalSearchParams } from 'expo-router';
 import { goBack } from '@/lib/nav';
+import { askForStoreRating } from '@/lib/store-review';
+import { PROMPT_DELAY_MS } from '@/lib/constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
 import { useKeyboardAwareScroll } from '@/lib/useKeyboardAwareScroll';
@@ -50,6 +52,8 @@ export default function ReviewScreen() {
       // screen, and dismissing from inside an Alert callback can strand it.
       toast.show(rv.published, 'success');
       goBack();
+      // After the modal is gone; only for a customer who is pleased.
+      if (rating >= 4) setTimeout(askForStoreRating, PROMPT_DELAY_MS);
     } catch (e) {
       Alert.alert(t.common.error, (e as Error).message);
     } finally {

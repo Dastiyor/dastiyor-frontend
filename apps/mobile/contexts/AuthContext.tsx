@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useRef, useState, ReactNode } fro
 import * as storage from '@/lib/storage';
 import { router } from 'expo-router';
 import { api, setOnUnauthorized } from '@/lib/api-client';
-import { registerForPushNotifications, unregisterPushNotifications } from '@/lib/push';
+import { syncPushRegistration, clearPushRegistration } from '@/lib/push-registration';
+import { cancelDraftReminder } from '@/lib/draft-reminder';
 import { signOutFromGoogle } from '@/lib/google-signin';
 import { identifyPurchases, resetPurchases } from '@/lib/purchases';
 import { noteSignedInRole } from '@/lib/auth-return';
@@ -11,29 +12,6 @@ import { setUser as setErrorUser } from '@/lib/errorReporting';
 import { track, identify, reset as resetAnalytics, AnalyticsEvent } from '@/lib/analytics';
 import { syncStoredLocale } from '@/contexts/LanguageContext';
 import type { ApiUser } from '@dastiyor/types';
-
-const PUSH_TOKEN_KEY = 'expo_push_token';
-
-// Register this device for push and persist the token so we can unregister on
-// logout. Fully non-blocking — push must never gate auth.
-async function syncPushRegistration() {
-  try {
-    const token = await registerForPushNotifications();
-    if (token) await storage.setItem(PUSH_TOKEN_KEY, token);
-  } catch {
-    /* ignore */
-  }
-}
-
-async function clearPushRegistration() {
-  try {
-    const token = await storage.getItem(PUSH_TOKEN_KEY);
-    await unregisterPushNotifications(token);
-    await storage.deleteItem(PUSH_TOKEN_KEY);
-  } catch {
-    /* ignore */
-  }
-}
 
 interface RegisterData {
   phone: string;
@@ -210,10 +188,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser((prev) => (prev ? { ...prev, role: res.user.role } : prev));
     setErrorUser({ id: res.user.id, role: res.user.role });
     identify(res.user.id, { role: res.user.role });
+    // A specialist cannot publish, so do not remind them of an unfinished task.
+    if (role === 'PROVIDER') cancelDraftReminder();
     await refreshUser();
   }
 
   async function logout() {
+    const role = user?.role;
     try {
       await api.post('/api/auth/logout');
     } catch {
@@ -226,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await clearTaskDraft();
     setUser(null);
     setErrorUser(null);
-    track(AnalyticsEvent.Logout);
+    track(AnalyticsEvent.Logout, { role });
     resetAnalytics();
     router.replace('/(auth)/login');
   }

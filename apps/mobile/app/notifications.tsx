@@ -17,6 +17,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { timeAgo } from '@/lib/timeAgo';
 import type { AppNotification } from '@dastiyor/types';
 import { PressScale, FadeIn } from '@/components/Premium';
+import { MaskView } from '@/components/MaskView';
 
 const TYPE_ICON: Record<string, string> = {
   NEW_OFFER:      '📩',
@@ -85,7 +86,9 @@ export default function NotificationsScreen() {
           <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
           <Text style={[styles.time, { color: colors.textTertiary }]}>{timeAgo(item.createdAt, locale)}</Text>
         </View>
-        <Text style={[styles.message, { color: colors.textSecondary }]} numberOfLines={2}>{item.message}</Text>
+        <MaskView>
+          <Text style={[styles.message, { color: colors.textSecondary }]} numberOfLines={2}>{item.message}</Text>
+        </MaskView>
       </View>
       {!item.isRead && <View style={[styles.dot, { backgroundColor: colors.accent }]} />}
     </PressScale>

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { View, TextInput, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '@/components/AppText';
 import { useTheme } from '@/contexts/ThemeContext';
+import { MaskView } from '@/components/MaskView';
 
 export const OTP_LENGTH = 6;
 
@@ -38,40 +39,42 @@ export function OtpInput({ value, onChangeText, autoFocus, label, error, accessi
     <View style={[styles.wrap, style]}>
       <View>
         {label ? <Text style={[styles.label, { color: colors.text }]}>{label}</Text> : null}
-        <Pressable style={styles.row} onPress={() => ref.current?.focus()} accessible={false}>
-          {Array.from({ length: OTP_LENGTH }, (_, i) => {
-            const isActive = focused && i === active;
-            return (
-              <View
-                key={i}
-                style={[
-                  styles.box,
-                  { backgroundColor: colors.surfaceAlt, borderColor: hasError ? '#DC2626' : colors.border },
-                  isActive && { borderColor: colors.accent, borderWidth: 2 },
-                ]}
-              >
-                <Text style={[styles.digit, { color: colors.text }]}>{value[i] ?? ''}</Text>
-              </View>
-            );
-          })}
-          <TextInput
-            ref={ref}
-            testID="otp-input"
-            value={value}
-            onChangeText={(v) => onChangeText(v.replace(/\D/g, '').slice(0, OTP_LENGTH))}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete="sms-otp"
-            autoFocus={autoFocus}
-            maxLength={OTP_LENGTH}
-            caretHidden
-            selectionColor="transparent"
-            accessibilityLabel={accessibilityLabel ?? label}
-            style={styles.hiddenInput}
-          />
-        </Pressable>
+        <MaskView>
+          <Pressable style={styles.row} onPress={() => ref.current?.focus()} accessible={false}>
+            {Array.from({ length: OTP_LENGTH }, (_, i) => {
+              const isActive = focused && i === active;
+              return (
+                <View
+                  key={i}
+                  style={[
+                    styles.box,
+                    { backgroundColor: colors.surfaceAlt, borderColor: hasError ? '#DC2626' : colors.border },
+                    isActive && { borderColor: colors.accent, borderWidth: 2 },
+                  ]}
+                >
+                  <Text style={[styles.digit, { color: colors.text }]}>{value[i] ?? ''}</Text>
+                </View>
+              );
+            })}
+            <TextInput
+              ref={ref}
+              testID="otp-input"
+              value={value}
+              onChangeText={(v) => onChangeText(v.replace(/\D/g, '').slice(0, OTP_LENGTH))}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              autoComplete="sms-otp"
+              autoFocus={autoFocus}
+              maxLength={OTP_LENGTH}
+              caretHidden
+              selectionColor="transparent"
+              accessibilityLabel={accessibilityLabel ?? label}
+              style={styles.hiddenInput}
+            />
+          </Pressable>
+        </MaskView>
         {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
       </View>
     </View>

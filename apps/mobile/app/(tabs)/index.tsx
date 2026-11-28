@@ -22,7 +22,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { useToast } from '@/contexts/ToastContext';
 import { useNotifPrefs } from '@/contexts/NotifPrefsContext';
 import type { FilterState } from '@/components/FilterSheet';
-import type { FeedTask } from '@dastiyor/types';
+import type { FeedTask, TaskCategoryCountsResponse } from '@dastiyor/types';
+import { sortByOpenTasks } from '@/lib/categoryOrder';
 import { useConfig } from '@/lib/useConfig';
 import { useTheme } from '@/contexts/ThemeContext';
 import { CATEGORY_ICONS } from '@/lib/categoryIcons';
@@ -59,6 +60,7 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterVisible, setFilterVisible] = useState(false);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number> | null>(null);
 
   const firstName = user?.fullName?.split(' ')[0] ?? '';
   const welcomeText = firstName
@@ -83,6 +85,14 @@ export default function HomeScreen() {
       loadData().catch(() => toast.show(t.home.loadError, 'error')).finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user?.id])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      api.get<TaskCategoryCountsResponse>('/api/tasks/category-counts')
+        .then((res) => setCategoryCounts(res?.counts ?? null))
+        .catch(() => { /* chips just show no counts */ });
+    }, [])
   );
 
   // Poll notification count every 15s — show banner if count increased
@@ -140,7 +150,9 @@ export default function HomeScreen() {
   const popular = tasks.filter((task) => !featuredIds.has(task.id));
   const categories = [
     { name: t.categories.all, value: '' },
-    ...config.categories.map((c) => ({ name: tr(c), value: c })),
+    ...sortByOpenTasks(config.categories, categoryCounts).map((c) => ({
+      name: categoryCounts?.[c] ? `${tr(c)} · ${categoryCounts[c]}` : tr(c), value: c,
+    })),
   ];
 
 
@@ -343,6 +355,9 @@ export default function HomeScreen() {
                 icon="search-outline"
                 title={t.home.empty}
                 subtitle={t.task.noTasksHint}
+                // Guests and customers can post; specialists cannot.
+                actionLabel={user?.role === 'PROVIDER' ? undefined : t.task.emptyCreateFirst}
+                onAction={() => router.push('/create-task')}
               />
             )}
           </>

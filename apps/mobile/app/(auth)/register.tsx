@@ -38,6 +38,7 @@ import { Alert } from '@/lib/dialog';
 import { GradientButton, Input } from '@/components/Premium';
 import { LanguageButton } from '@/components/LanguageButton';
 import { RoleChoice, type SignupRole as Role } from '@/components/RoleChoice';
+import { MaskView } from '@/components/MaskView';
 
 /** Everything on the form except the password, which is never written to disk. */
 interface RegistrationDraft {
@@ -330,11 +331,13 @@ export default function RegisterScreen() {
         keyboardDismissMode="on-drag"
       >
         <LogoWordmark size={30} style={{ marginBottom: 6 }} />
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          {step === 'code'
-            ? t.verifyPhone.codeSent.replace('{phone}', `+992${phoneLocal}`)
-            : step === 'role' ? r.chooseTitle : r.subtitle}
-        </Text>
+        <MaskView style={styles.subtitleBox}>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            {step === 'code'
+              ? t.verifyPhone.codeSent.replace('{phone}', `+992${phoneLocal}`)
+              : step === 'role' ? r.chooseTitle : r.subtitle}
+          </Text>
+        </MaskView>
 
         {step === 'role' ? (
           <>
@@ -530,6 +533,7 @@ const styles = StyleSheet.create({
   },
   inner: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, width: '100%', maxWidth: 520, alignSelf: 'center' },
 
+  subtitleBox: { alignSelf: 'stretch' },
   subtitle: { fontSize: 15, color: '#6B7280', textAlign: 'center', marginBottom: 24 },
 
   fieldLabel: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 },

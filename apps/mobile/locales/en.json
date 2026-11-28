@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Dastiyor needs access to your photos so you can set a profile picture and add photos of your work to your portfolio.",
+    "NSUserNotificationsUsageDescription": "Dastiyor sends notifications about new messages, task updates, and responses to your offers."
+  }
+}

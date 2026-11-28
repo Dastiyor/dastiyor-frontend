@@ -23,6 +23,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { goBack, replaceFromModal } from '@/lib/nav';
 import { Alert } from '@/lib/dialog';
 import { GradientButton, Input } from '@/components/Premium';
+import { MaskView } from '@/components/MaskView';
 
 /**
  * Phone verification, mirroring the web /verify-phone page.
@@ -134,7 +135,9 @@ export default function VerifyPhoneScreen() {
           </>
         ) : (
           <>
-            <Text style={[styles.sent, { color: colors.textSecondary }]}>{vp.codeSent.replace('{phone}', formatPhone(fullPhone))}</Text>
+            <MaskView>
+              <Text style={[styles.sent, { color: colors.textSecondary }]}>{vp.codeSent.replace('{phone}', formatPhone(fullPhone))}</Text>
+            </MaskView>
 
             <OtpInput value={code} onChangeText={setCode} autoFocus label={vp.codeLabel} />
 

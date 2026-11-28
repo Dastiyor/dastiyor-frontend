@@ -18,12 +18,14 @@ import { HeaderBackArrow } from '@/components/HeaderBackArrow';
 import { initErrorReporting } from '@/lib/errorReporting';
 import { initAnalytics, track, screen, AnalyticsEvent } from '@/lib/analytics';
 import { screenName } from '@/lib/screen-name';
+import { initAttribution } from '@/lib/attribution';
 import { initNotificationHandlers } from '@/lib/notifications-handler';
 
 SplashScreen.preventAutoHideAsync();
 initErrorReporting();
 initAnalytics();
 track(AnalyticsEvent.AppOpen);
+initAttribution();
 
 function ThemedStack() {
   const { colors, isDark } = useTheme();

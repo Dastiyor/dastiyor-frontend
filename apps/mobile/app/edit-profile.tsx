@@ -25,6 +25,7 @@ import { Alert } from '@/lib/dialog';
 import { useConfig } from '@/lib/useConfig';
 import { ProviderFields, type ProviderFieldsValue } from '@/components/ProviderFields';
 import { GradientButton, Input } from '@/components/Premium';
+import { MaskView } from '@/components/MaskView';
 
 
 interface ProfileData { fullName: string; bio: string; skills: string; avatar: string | null; }
@@ -165,7 +166,9 @@ export default function EditProfileScreen() {
           </View>
           {/* Shown, not edited: phone and email change from the Profile screen -- the phone only
               through SMS (verify-phone), which the API enforces. */}
-          <Text style={[styles.phoneInput, { color: phone ? colors.text : colors.textTertiary }]}>{phone || '—'}</Text>
+          <MaskView style={styles.maskedValue}>
+            <Text style={[styles.phoneInput, { color: phone ? colors.text : colors.textTertiary }]}>{phone || '—'}</Text>
+          </MaskView>
           <Icon name="lock-closed-outline" size={18} color={colors.textTertiary} style={styles.lock} />
         </View>
 
@@ -173,7 +176,9 @@ export default function EditProfileScreen() {
           <>
             <Text style={[styles.label, { color: colors.text }]}>{ep.email}</Text>
             <View style={[styles.phoneRow, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
-              <Text style={[styles.phoneInput, { color: colors.text }]} numberOfLines={1}>{email}</Text>
+              <MaskView style={styles.maskedValue}>
+                <Text style={[styles.phoneInput, { color: colors.text }]} numberOfLines={1}>{email}</Text>
+              </MaskView>
               <Icon name="lock-closed-outline" size={18} color={colors.textTertiary} style={styles.lock} />
             </View>
           </>
@@ -237,7 +242,8 @@ const styles = StyleSheet.create({
   },
   flagImg: { width: 24, height: 16, borderRadius: 2, overflow: 'hidden' },
   phonePrefixText: { fontSize: 15, fontWeight: '600', color: '#374151' },
-  phoneInput: { flex: 1, padding: 14, fontSize: 15, backgroundColor: 'transparent' },
+  maskedValue: { flex: 1 },
+  phoneInput: { padding: 14, fontSize: 15, backgroundColor: 'transparent' },
   lock: { alignSelf: 'center', marginRight: 14 },
   phoneHint: { fontSize: 12, marginTop: -14, marginBottom: 20 },
   link: { fontSize: 14, fontWeight: '600', color: '#2563EB' },

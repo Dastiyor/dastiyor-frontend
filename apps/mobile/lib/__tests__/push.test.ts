@@ -1,4 +1,4 @@
-import { getExpoPushToken, registerForPushNotifications, unregisterPushNotifications } from '@/lib/push';
+import { canAskForPush, getExpoPushToken, registerForPushNotifications, unregisterPushNotifications } from '@/lib/push';
 import { api } from '@/lib/api-client';
 import { Platform } from 'react-native';
 
@@ -61,7 +61,7 @@ describe('push (Android notification channel)', () => {
 
   it('creates the channel before asking for permission', async () => {
     Platform.OS = 'android';
-    await expect(getExpoPushToken()).resolves.toBe('ExponentPushToken[test]');
+    await expect(getExpoPushToken({ prompt: true })).resolves.toBe('ExponentPushToken[test]');
     expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith('default', {
       name: 'Dastiyor',
       importance: 6,
@@ -74,12 +74,36 @@ describe('push (Android notification channel)', () => {
   it('still registers when the channel cannot be created', async () => {
     Platform.OS = 'android';
     Notifications.setNotificationChannelAsync.mockRejectedValue(new Error('nope'));
-    await expect(getExpoPushToken()).resolves.toBe('ExponentPushToken[test]');
+    await expect(getExpoPushToken({ prompt: true })).resolves.toBe('ExponentPushToken[test]');
   });
 
   it('creates no channel on iOS', async () => {
     Platform.OS = 'ios';
-    await getExpoPushToken();
+    await getExpoPushToken({ prompt: true });
     expect(Notifications.setNotificationChannelAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not ask for permission unless told to', async () => {
+    await expect(getExpoPushToken()).resolves.toBeNull();
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('canAskForPush', () => {
+  const Notifications = jest.requireMock('expo-notifications');
+  afterAll(() => Notifications.getPermissionsAsync.mockResolvedValue({ status: 'undetermined' }));
+
+  it.each([
+    [{ status: 'undetermined', canAskAgain: true }, true],
+    [{ status: 'granted', canAskAgain: true }, false],
+    [{ status: 'denied', canAskAgain: false }, false],
+  ])('%o -> %s', async (settings, expected) => {
+    Notifications.getPermissionsAsync.mockResolvedValue(settings);
+    await expect(canAskForPush()).resolves.toBe(expected);
+  });
+
+  it('is false when the permission cannot be read', async () => {
+    Notifications.getPermissionsAsync.mockRejectedValue(new Error('x'));
+    await expect(canAskForPush()).resolves.toBe(false);
   });
 });

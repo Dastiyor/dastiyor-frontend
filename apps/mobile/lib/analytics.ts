@@ -9,7 +9,9 @@
  * Canonical funnel events live in AnalyticsEvent so names stay consistent.
  */
 
-export type AnalyticsProps = Record<string, string | number | boolean | null | undefined>;
+type AnalyticsValue = string | number | boolean | null | undefined;
+/** `$set_once` sets person properties that are never overwritten (install source). */
+export type AnalyticsProps = Record<string, AnalyticsValue | Record<string, AnalyticsValue>>;
 
 export const AnalyticsEvent = {
   AppOpen: 'app_open',
@@ -27,6 +29,11 @@ export const AnalyticsEvent = {
   ReviewLeft: 'review_left',
   SubscriptionPurchased: 'subscription_purchased',
   PushPermissionGranted: 'push_permission_granted',
+  InstallAttributed: 'install_attributed',
+  DeepLinkOpened: 'deep_link_opened',
+  // Sent by the server from the RevenueCat webhook; listed so the names live in one place.
+  SubscriptionRenewed: 'subscription_renewed',
+  SubscriptionCancelled: 'subscription_cancelled',
 } as const;
 
 export interface AnalyticsTransport {
@@ -128,13 +135,34 @@ function loadPostHog(apiKey: string) {
   if (!PostHog) return;
 
   const host = process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
-  const client = new PostHog(apiKey, { host });
+  const client = new PostHog(apiKey, { host, ...replayOptions() });
   setTransport({
     track: (event, props) => client.capture(event, props),
     screen: (name, props) => client.screen(name, props),
     identify: (userId, traits) => client.identify(userId, traits),
     reset: () => client.reset(),
   });
+}
+
+/**
+ * Session replay, off until EXPO_PUBLIC_POSTHOG_REPLAY=true (the privacy policy
+ * and store privacy answers must cover it first), and only in builds that have
+ * the native recorder. Text fields and images are masked; text that shows
+ * personal data is wrapped in <MaskView>.
+ */
+function replayOptions() {
+  if (process.env.EXPO_PUBLIC_POSTHOG_REPLAY !== 'true') return {};
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  if (!require('react-native').NativeModules?.PosthogReactNativePlugin) return {};
+  return {
+    enableSessionReplay: true,
+    sessionReplayConfig: {
+      maskAllTextInputs: true,
+      maskAllImages: true,
+      captureLog: false,
+      captureNetworkTelemetry: false,
+    },
+  };
 }
 
 /** Test-only: reset module state between cases. */

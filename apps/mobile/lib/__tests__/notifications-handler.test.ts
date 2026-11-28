@@ -26,3 +26,10 @@ describe('notification routing', () => {
     expect(() => { setActiveConversation('user-2'); setActiveConversation(null); }).not.toThrow();
   });
 });
+
+describe('draft reminder tap', () => {
+  it('opens the task form', () => {
+    navigateFromNotificationData({ link: '/create-task' });
+    expect(jest.requireMock('expo-router').router.push).toHaveBeenCalledWith('/create-task');
+  });
+});

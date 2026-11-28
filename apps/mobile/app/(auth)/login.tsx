@@ -35,6 +35,7 @@ import { api } from '@/lib/api-client';
 import { OtpInput } from '@/components/OtpInput';
 import { ResendCodeButton } from '@/components/ResendCodeButton';
 import { localPhoneDigits } from '@/lib/validation';
+import { MaskView } from '@/components/MaskView';
 
 /** A Google / Apple sign-in for someone with no account yet, held until they pick a role. */
 type PendingOAuth =
@@ -269,11 +270,13 @@ export default function LoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         <LogoWordmark size={30} color={colors.accent} style={{ marginBottom: 8 }} />
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          {pendingOAuth ? t.register.chooseTitle
-            : method === 'password' ? L.subtitle
-            : step === 'code' ? t.verifyPhone.codeSent.replace('{phone}', phone) : L.codeSubtitle}
-        </Text>
+        <MaskView style={styles.subtitleBox}>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            {pendingOAuth ? t.register.chooseTitle
+              : method === 'password' ? L.subtitle
+              : step === 'code' ? t.verifyPhone.codeSent.replace('{phone}', phone) : L.codeSubtitle}
+          </Text>
+        </MaskView>
 
         {pendingOAuth ? (
           <>
@@ -468,6 +471,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   inner: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  subtitleBox: { alignSelf: 'stretch' },
   subtitle: { fontSize: 16, textAlign: 'center', marginBottom: 28 },
   oauthBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,

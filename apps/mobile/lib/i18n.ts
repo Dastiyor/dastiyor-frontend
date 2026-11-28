@@ -8,6 +8,10 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 
 const translations = {
   en: {
+    draftReminder: {
+      title: 'Your task is not published yet',
+      body: 'Open the app to finish it and get responses.',
+    },
     onboarding: {
       tagline: 'Service Marketplace of Tajikistan',
       description: 'Post a task — specialists will contact you with price and terms.',
@@ -685,6 +689,10 @@ const translations = {
     },
   },
   ru: {
+    draftReminder: {
+      title: 'Задание ещё не опубликовано',
+      body: 'Откройте приложение, чтобы закончить его и получить отклики.',
+    },
     onboarding: {
       tagline: 'Маркетплейс услуг Таджикистана',
       description: 'Разместите задание — мастера сами напишут вам с ценой и сроками.',
@@ -1361,6 +1369,10 @@ const translations = {
     },
   },
   tj: {
+    draftReminder: {
+      title: 'Вазифа ҳанӯз нашр нашудааст',
+      body: 'Барномаро кушоед, то онро ба анҷом расонед ва дархостҳо гиред.',
+    },
     onboarding: {
       tagline: 'Бозори хизматрасонии Тоҷикистон',
       description: 'Супориш гузоред — устоҳо бо нарх ва мӯҳлат худашон менависанд.',

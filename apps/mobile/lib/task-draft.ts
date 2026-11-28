@@ -7,6 +7,7 @@
  * starts throwing.
  */
 import * as storage from '@/lib/storage';
+import { scheduleDraftReminder, cancelDraftReminder } from '@/lib/draft-reminder';
 
 export interface TaskDraft {
   title: string;
@@ -36,8 +37,12 @@ export async function saveTaskDraft(draft: TaskDraft): Promise<void> {
   const filled = draft.title || draft.description || draft.category || draft.amount || draft.address;
   if (!filled) return clearTaskDraft();
   await storage.setItem(KEY, JSON.stringify(draft)).catch(() => {});
+  // A category alone (the form opened from an empty category) is not worth a reminder.
+  if (draft.title.trim()) void scheduleDraftReminder();
+  else void cancelDraftReminder();
 }
 
 export async function clearTaskDraft(): Promise<void> {
   await storage.deleteItem(KEY).catch(() => {});
+  void cancelDraftReminder();
 }

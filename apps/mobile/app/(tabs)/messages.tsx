@@ -20,6 +20,7 @@ import { useToast } from '@/contexts/ToastContext';
 import type { Conversation } from '@dastiyor/types';
 import { Alert } from '@/lib/dialog';
 import { PressScale, FadeIn } from '@/components/Premium';
+import { MaskView } from '@/components/MaskView';
 
 export default function MessagesScreen() {
   const { t } = useLanguage();
@@ -94,7 +95,9 @@ export default function MessagesScreen() {
             ) : null}
           </View>
           <View style={styles.rowBottom}>
-            <Text style={[styles.lastMsg, { color: colors.textSecondary }]} numberOfLines={2}>{item.lastMessage}</Text>
+            <MaskView style={styles.lastMsgBox}>
+              <Text style={[styles.lastMsg, { color: colors.textSecondary }]} numberOfLines={2}>{item.lastMessage}</Text>
+            </MaskView>
             {item.unreadCount > 0 ? (
               <View style={[styles.badge, { backgroundColor: colors.accent }]}>
                 <Text style={styles.badgeText}>{item.unreadCount}</Text>
@@ -143,7 +146,8 @@ const styles = StyleSheet.create({
   roleBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, flexShrink: 0 },
   roleBadgeText: { fontSize: 12, fontWeight: '600' },
   rowBottom: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  lastMsg: { fontSize: 13, flex: 1, marginRight: 8 },
+  lastMsgBox: { flex: 1, marginRight: 8 },
+  lastMsg: { fontSize: 13 },
   badge: { borderRadius: 10, minWidth: 20, height: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
   badgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   sep: { height: 1 },

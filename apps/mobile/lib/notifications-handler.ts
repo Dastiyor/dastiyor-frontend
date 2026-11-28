@@ -47,6 +47,10 @@ export function navigateFromNotificationData(data: NotificationData | undefined)
 
   const link = data.link ?? data.url;
   if (link) {
+    if (link === '/create-task') {
+      router.push('/create-task');
+      return;
+    }
     const taskMatch = link.match(/\/tasks\/([^/?]+)/);
     if (taskMatch?.[1]) {
       router.push(`/task/${taskMatch[1]}`);
@@ -84,7 +88,7 @@ function isExpoGo(): boolean {
   }
 }
 
-function loadNotificationsModule(): any | null {
+export function loadNotificationsModule(): any | null {
   if (isExpoGo()) return null;
   try {
     // Literal require so Metro bundles it and Hermes can compile the release build.

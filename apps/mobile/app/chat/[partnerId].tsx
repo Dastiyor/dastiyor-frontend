@@ -24,10 +24,12 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
 import { POLL_INTERVAL_MS } from '@/lib/constants';
 import { setActiveConversation } from '@/lib/notifications-handler';
+import { enablePush } from '@/lib/push-registration';
 import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
 import { formatTime, formatDate } from '@/lib/intl';
 import type { ChatMessage } from '@dastiyor/types';
 import { GradientButton, Input } from '@/components/Premium';
+import { MaskView } from '@/components/MaskView';
 
 export default function ChatScreen() {
   const { partnerId, partnerName, taskId, taskTitle } = useLocalSearchParams<{ partnerId: string; partnerName: string; taskId?: string; taskTitle?: string }>();
@@ -166,6 +168,7 @@ export default function ChatScreen() {
     try {
       await api.post('/api/messages', { receiverId: partnerId, content, taskId: taskId || undefined });
       track(AnalyticsEvent.MessageSent);
+      void enablePush();
       await fetchMessages(false);
       if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
       scrollTimerRef.current = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
@@ -224,16 +227,18 @@ export default function ChatScreen() {
           </GradientButton>
         </View>
       ) : (
-        <FlatList
-          ref={listRef}
-          data={messages}
-          keyExtractor={(m) => m.id}
-          renderItem={renderMessage}
-          contentContainerStyle={styles.list}
-          ListEmptyComponent={<Text style={[styles.empty, { color: colors.textTertiary }]}>{t.chat.empty}</Text>}
-          onScroll={handleScroll}
-          scrollEventThrottle={100}
-        />
+        <MaskView style={styles.mask}>
+          <FlatList
+            ref={listRef}
+            data={messages}
+            keyExtractor={(m) => m.id}
+            renderItem={renderMessage}
+            contentContainerStyle={styles.list}
+            ListEmptyComponent={<Text style={[styles.empty, { color: colors.textTertiary }]}>{t.chat.empty}</Text>}
+            onScroll={handleScroll}
+            scrollEventThrottle={100}
+          />
+        </MaskView>
       )}
 
       <View style={[styles.inputBar, { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: inputPaddingBottom, marginBottom: keyboardOffset }]}>
@@ -257,6 +262,7 @@ export default function ChatScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent' },
+  mask: { flex: 1 },
   center: { flex: 1, marginTop: 60 },
   taskBar: { backgroundColor: '#EFF6FF', paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#DBEAFE' },
   taskBarText: { fontSize: 13, color: '#2563EB', fontWeight: '600' },

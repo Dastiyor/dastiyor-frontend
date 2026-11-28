@@ -6,6 +6,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { api, ApiError } from '@/lib/api-client';
 import { Alert } from '@/lib/dialog';
+import { enablePush } from '@/lib/push-registration';
 
 type AlertTier = 'free' | 'pro' | 'pro_plus' | 'business';
 type AlertState = { enabled: boolean; plan: AlertTier };
@@ -37,7 +38,10 @@ export function TaskAlertsRow() {
     setState({ ...previous, enabled });
     setSaving(true);
     try {
-      setState(await api.put<AlertState>('/api/profile/task-alerts', { enabled }));
+      const saved = await api.put<AlertState>('/api/profile/task-alerts', { enabled });
+      setState(saved);
+      // Alerts only go to paid plans; switching them on is the moment to allow push.
+      if (enabled && saved.plan !== 'free') void enablePush();
     } catch (err) {
       setState(previous);
       Alert.alert(s.title, err instanceof ApiError && err.message ? err.message : s.saveError);

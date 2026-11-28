@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { syncStoreSubscription } from '@/lib/payments/revenuecat';
+import { trackSubscriptionEvent } from '@/lib/subscription-events';
 
 const sameSecret = (a: string, b: string) =>
     a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -27,10 +28,15 @@ export async function POST(request: Request) {
         const ids: string[] = [event?.app_user_id, ...(event?.transferred_to ?? []), ...(event?.transferred_from ?? [])]
             .filter((id): id is string => typeof id === 'string' && !id.startsWith('$RCAnonymousID'));
 
+        const known = new Set<string>();
         for (const id of new Set(ids)) {
             const user = await prisma.user.findUnique({ where: { id }, select: { id: true } });
-            if (user) await syncStoreSubscription(id);
+            if (!user) continue;
+            await syncStoreSubscription(id);
+            known.add(id);
         }
+        // Only once synced: a failed sync is retried, and must not count twice.
+        if (known.has(event?.app_user_id)) trackSubscriptionEvent(event, event.app_user_id);
         return NextResponse.json({ ok: true });
     } catch (error) {
         console.error('[RevenueCat Webhook] Error:', error);

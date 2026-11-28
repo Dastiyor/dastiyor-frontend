@@ -91,3 +91,44 @@ describe('analytics', () => {
     expect(() => initAnalytics()).not.toThrow();
   });
 });
+
+describe('session replay options', () => {
+  const { NativeModules } = require('react-native');
+  const Ctor = jest.fn(() => ({}));
+  beforeAll(() => jest.doMock('posthog-react-native', () => ({ __esModule: true, default: Ctor })));
+  beforeEach(() => {
+    __resetForTests();
+    Ctor.mockClear();
+    process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_test';
+  });
+  afterEach(() => {
+    delete process.env.EXPO_PUBLIC_POSTHOG_KEY;
+    delete process.env.EXPO_PUBLIC_POSTHOG_REPLAY;
+    delete NativeModules.PosthogReactNativePlugin;
+    __resetForTests();
+  });
+
+  const options = () => {
+    initAnalytics();
+    return (Ctor.mock.calls[0] as unknown[])[1] as { enableSessionReplay?: boolean; sessionReplayConfig?: object };
+  };
+
+  it('records nothing unless switched on', () => {
+    NativeModules.PosthogReactNativePlugin = {};
+    expect(options().enableSessionReplay).toBeUndefined();
+  });
+
+  it('records nothing in a build without the recorder', () => {
+    process.env.EXPO_PUBLIC_POSTHOG_REPLAY = 'true';
+    expect(options().enableSessionReplay).toBeUndefined();
+  });
+
+  it('masks inputs and images when on', () => {
+    process.env.EXPO_PUBLIC_POSTHOG_REPLAY = 'true';
+    NativeModules.PosthogReactNativePlugin = {};
+    expect(options()).toMatchObject({
+      enableSessionReplay: true,
+      sessionReplayConfig: { maskAllTextInputs: true, maskAllImages: true, captureLog: false, captureNetworkTelemetry: false },
+    });
+  });
+});

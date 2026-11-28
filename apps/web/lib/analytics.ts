@@ -1,18 +1,12 @@
 import posthog from 'posthog-js';
+import { AnalyticsEvent } from '@/lib/analytics-events';
 
 /**
  * Product analytics (PostHog) on the website. Event and property names match
  * apps/mobile/lib/analytics.ts, so one funnel covers both; web events also
  * carry `platform: 'web'`. Client-side only.
  */
-export const AnalyticsEvent = {
-    SignUpCompleted: 'sign_up_completed',
-    LoginCompleted: 'login_completed',
-    TaskCreateStarted: 'task_create_started',
-    TaskCreateCompleted: 'task_create_completed',
-    TaskCreateValidationFailed: 'task_create_validation_failed',
-    ResponseSubmitted: 'response_submitted',
-} as const;
+export { AnalyticsEvent };
 
 /**
  * Start PostHog once. False when NEXT_PUBLIC_POSTHOG_KEY is unset (local dev,

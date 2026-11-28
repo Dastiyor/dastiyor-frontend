@@ -25,6 +25,7 @@ import { GradientButton } from '@/components/Premium';
 import { CurrentPlanCard } from '@/components/CurrentPlanCard';
 import { PromotionCard } from '@/components/PromotionCard';
 import { TaskAlertsRow } from '@/components/TaskAlertsRow';
+import { MaskView } from '@/components/MaskView';
 
 const LOCALES: Locale[] = ['ru', 'tj', 'en'];
 
@@ -91,6 +92,8 @@ export default function ProfileScreen() {
   function handleLogout() {
     Alert.alert(p.logoutTitle, p.logoutMessage, [
       { text: p.logoutCancel, style: 'cancel' },
+      // Many logged out to change between customer and specialist.
+      { text: t.switchRole.rowLabel, onPress: () => router.push('/switch-role') },
       { text: p.logoutTitle, style: 'destructive', onPress: logout },
     ]);
   }
@@ -211,7 +214,9 @@ export default function ProfileScreen() {
             <Avatar name={user.fullName} size={56} avatarUrl={user.avatar} />
             <View style={styles.userInfo}>
               <Text style={[styles.userName, { color: colors.text }]}>{user.fullName}</Text>
-              <Text style={[styles.userHandle, { color: colors.textSecondary }]}>{username}</Text>
+              <MaskView>
+                <Text style={[styles.userHandle, { color: colors.textSecondary }]}>{username}</Text>
+              </MaskView>
             </View>
             <View style={[styles.roleBadge, { backgroundColor: roleColors.bg }]}>
               <Text style={[styles.roleText, { color: roleColors.color }]}>{roleLabel}</Text>
@@ -292,7 +297,9 @@ export default function ProfileScreen() {
               <Icon name="call-outline" size={22} color={colors.accent} style={styles.rowIcon} />
               <View style={styles.rowBody}>
                 <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>{p.phone}</Text>
-                <Text style={[styles.infoValue, { color: colors.text }]}>{formatPhone(user.phone)}</Text>
+                <MaskView>
+                  <Text style={[styles.infoValue, { color: colors.text }]}>{formatPhone(user.phone)}</Text>
+                </MaskView>
                 <Text style={[styles.infoHint, { color: colors.textTertiary }]}>
                   {p.phoneHint}
                 </Text>
@@ -314,7 +321,9 @@ export default function ProfileScreen() {
               <Icon name="mail-outline" size={22} color={colors.accent} style={styles.rowIcon} />
               <View style={styles.rowBody}>
                 <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>{p.email}</Text>
-                <Text style={[styles.infoValue, { color: colors.text }]} numberOfLines={1}>{user.email}</Text>
+                <MaskView>
+                  <Text style={[styles.infoValue, { color: colors.text }]} numberOfLines={1}>{user.email}</Text>
+                </MaskView>
               </View>
             </View>
             <TouchableOpacity activeOpacity={0.6} onPress={() => router.push('/change-email')}>
@@ -393,10 +402,9 @@ export default function ProfileScreen() {
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <RowItem
             icon="log-out-outline"
-            iconBg="rgba(239,68,68,0.1)"
+            iconColor={colors.textTertiary}
             label={p.logout}
             onPress={handleLogout}
-            danger
           />
         </View>
 

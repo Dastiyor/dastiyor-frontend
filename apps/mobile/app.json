@@ -7,6 +7,11 @@
     "orientation": "portrait",
     "scheme": "dastiyor",
     "icon": "./assets/icon.png",
+    "locales": {
+      "en": "./locales/en.json",
+      "ru": "./locales/ru.json",
+      "tg": "./locales/tg.json"
+    },
     "runtimeVersion": {
       "policy": "appVersion"
     },

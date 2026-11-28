@@ -147,7 +147,7 @@ function loadPostHog(apiKey: string) {
 /**
  * Session replay, off until EXPO_PUBLIC_POSTHOG_REPLAY=true (the privacy policy
  * and store privacy answers must cover it first), and only in builds that have
- * the native recorder. Text fields and images are masked; text that shows
+ * the native recorder, `@posthog/react-native-plugin`, which is not installed. Text fields and images are masked; text that shows
  * personal data is wrapped in <MaskView>.
  */
 function replayOptions() {

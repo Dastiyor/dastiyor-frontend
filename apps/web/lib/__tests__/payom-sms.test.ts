@@ -98,3 +98,22 @@ describe('payom-sms', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe('a Payom request that hangs', () => {
+    it('is given up after ten seconds', async () => {
+        jest.useFakeTimers();
+        const realFetch = global.fetch;
+        const saved = { ...process.env };
+        Object.assign(process.env, { PAYOM_API_HOST: 'api.payom.test', PAYOM_API_TOKEN: 't' });
+        global.fetch = jest.fn((_url, init) => new Promise((_resolve, reject) => {
+            (init as RequestInit).signal!.addEventListener('abort', () => reject(new Error('aborted')));
+        })) as unknown as typeof fetch;
+        const { sendPayomSMS } = require('@/lib/payom-sms');
+        const outcome = expect(sendPayomSMS({ recipient: '+992905550101', text: 'hi' })).rejects.toThrow();
+        await jest.advanceTimersByTimeAsync(10_000);
+        await outcome;
+        global.fetch = realFetch;
+        process.env = saved;
+        jest.useRealTimers();
+    });
+});

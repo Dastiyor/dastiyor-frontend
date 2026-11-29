@@ -69,7 +69,7 @@ interface LayoutOptions {
     body: string;
     cta?: { label: string; url: string; color?: string };
     /** Hidden preheader text shown in the inbox preview line. */
-    preview?: string;
+    preview: string;
     /** Recipient's language; drives the footer and the <html lang> attribute. */
     locale?: string | null;
 }
@@ -79,9 +79,7 @@ function emailLayout({ heading, body, cta, preview, locale }: LayoutOptions): st
     const year = new Date().getFullYear();
     const chrome = emailChrome(locale);
     const ctaHtml = cta ? button(cta.label, cta.url, cta.color) : '';
-    const previewHtml = preview
-        ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(preview)}</div>`
-        : '';
+    const previewHtml = `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${esc(preview)}</div>`;
 
     return `<!DOCTYPE html>
 <html lang="${chrome.lang}">

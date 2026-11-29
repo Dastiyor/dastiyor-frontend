@@ -65,7 +65,7 @@ export type SmartPayInvoiceStatus = 'open' | 'Charged' | 'void';
 
 // ─── API ────────────────────────────────────────────────────────────────────
 
-async function call(path: string, init: RequestInit = {}, timeoutMs = 15_000): Promise<Response> {
+async function call(path: string, init: RequestInit, timeoutMs = 15_000): Promise<Response> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {

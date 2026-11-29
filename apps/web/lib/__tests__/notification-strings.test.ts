@@ -69,3 +69,31 @@ describe('renderNotification', () => {
     expect(renderNotification('NEW_TASK', notificationParams({ task: 'x' }), 'en')).toBeNull();
   });
 });
+
+describe('every notification wording', () => {
+    const { notificationStrings: strings, renderNotification: render } = require('@/lib/notifications/strings');
+    const full = JSON.stringify({ task: 'T', provider: 'P', price: '5', credited: 3, category: 'Ремонт' });
+
+    it.each(['ru', 'tj', 'en'])('builds each line in %s', (locale) => {
+        for (const value of Object.values(strings(locale))) {
+            if (typeof value === 'function') {
+                expect((value as (...a: unknown[]) => string)('a', 1, 'c')).toBeTruthy();
+                expect((value as (...a: unknown[]) => string)('a', 0, 'c')).toBeTruthy();
+            }
+        }
+    });
+
+    it.each(['NEW_OFFER', 'OFFER_ACCEPTED', 'TASK_COMPLETED', 'OFFER_REJECTED', 'NEW_TASK'])(
+        'rebuilds %s, and keeps the stored text when parameters are missing',
+        (type) => {
+            expect(render(type, full, 'ru')).toMatchObject({ title: expect.any(String) });
+            expect(render(type, '{}', 'ru')).toBeNull();
+        },
+    );
+
+    it('counts nothing credited as zero and knows no other type', () => {
+        expect(render('TASK_COMPLETED', '{"task":"T"}', 'ru').message).not.toContain('Баланс');
+        expect(render('OTHER', full, 'ru')).toBeNull();
+        expect(render('NEW_OFFER', 'not json', 'ru')).toBeNull();
+    });
+});

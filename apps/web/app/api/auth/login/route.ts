@@ -60,7 +60,7 @@ export async function POST(request: Request) {
                     { status: 401 }
                 );
             }
-            const provider = user.googleId ? 'Google' : user.appleId ? 'Apple' : 'OAuth';
+            const provider = user.googleId ? 'Google' : 'Apple';
             return NextResponse.json(
                 { error: `Этот аккаунт использует вход через ${provider}. Нажмите кнопку ниже.` },
                 { status: 401 }

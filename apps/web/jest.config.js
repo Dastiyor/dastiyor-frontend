@@ -23,13 +23,11 @@ const customJestConfig = {
     '!**/node_modules/**',
     '!**/.next/**',
   ],
+  // Server code must stay fully covered (CI runs test:coverage). Pages and
+  // components are measured but have no threshold; the Playwright specs cover them.
   coverageThreshold: {
-    global: {
-      branches: 90,
-      functions: 90,
-      lines: 90,
-      statements: 90,
-    },
+    './app/api/': { branches: 100, functions: 100, lines: 100, statements: 100 },
+    './lib/': { branches: 100, functions: 100, lines: 100, statements: 100 },
   },
   testMatch: [
     '**/*.test.[jt]s?(x)',

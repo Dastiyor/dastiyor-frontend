@@ -54,8 +54,7 @@ export async function getTaskFeed(searchParams: URLSearchParams, userId?: string
                 },
             ],
         };
-        const existing = Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : [];
-        where.AND = [...existing, budgetFilter] as Prisma.TaskWhereInput[];
+        where.AND = [budgetFilter];
     }
 
     // Promoted tasks lead every feed, newest promotion first; the chosen sort

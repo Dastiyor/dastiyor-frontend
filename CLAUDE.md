@@ -45,7 +45,7 @@ npx prisma studio
 npx prisma db seed
 ```
 
-CI (`.github/workflows/`) runs `tsc --noEmit` → `lint` → `test` → `build` for web, and `tsc --noEmit` → `lint` → `test` for mobile. `tsc --noEmit` catches type regressions that `next build` alone lets through — it exists because one shipped to production. `jest.config.js` sets a 90% global coverage threshold, but CI runs plain `test`, so nothing enforces it: overall web coverage is about 46%, and `test:coverage` fails on `main`. Cover new code anyway (new modules are kept at 95–100%).
+CI (`.github/workflows/`) runs `tsc --noEmit` → `lint` → `test:coverage` → `build` for web, and `tsc --noEmit` → `lint` → `test` for mobile. `tsc --noEmit` catches type regressions that `next build` alone lets through — it exists because one shipped to production. CI runs `test:coverage` for web: `app/api/` and `lib/` must stay at 100% of statements, branches, functions and lines (since 28 Nov 2026), so cover new server code in the same change. Pages and components have no threshold.
 
 ## Architecture
 
@@ -120,7 +120,7 @@ On a slow phone the server-rendered page is visible for seconds before React att
 
 Promotions and BUSINESS category pins (`lib/promotions.ts`, `ProfilePromotion`), new-task alerts (`lib/task-alerts.ts`, `TaskAlert`, `User.taskAlertsEnabled`; paid only, and the alert switch deliberately shows no description on FREE, client decision 28 Nov 2026), recommended providers on a customer's open task (`lib/recommended-providers.ts`), and provider analytics (`lib/provider-analytics.ts`, profile views in `ProfileView`, recorded by `lib/profile-views.ts`). Ranking lives in `lib/professionals.ts`: pinned in the searched category, then promoted, then plan tier.
 
-**Migrate before deploying.** The build never runs `prisma migrate deploy`. These features read their tables on hot paths, including the public directory that live iOS calls, and `User` queries without a `select` read `taskAlertsEnabled`, so code that ships before its migration returns 500s, login included. Apply migrations to production by hand (`pnpm --filter @dastiyor/web migrate`) first.
+**Migrate before deploying.** The build never runs `prisma migrate deploy`. These features read their tables on hot paths, including the public directory that live iOS calls, and `User` queries without a `select` read `taskAlertsEnabled`, so code that ships before its migration returns 500s, login included. Apply migrations to production by hand (`pnpm --filter @dastiyor/web migrate`) first. `.github/workflows/migrations.yml` fails when production lacks a migration on the branch (read-only `prisma migrate status` with the `POSTGRES_URL_NON_POOLING` secret); it warns only, Vercel deploys regardless.
 
 ### Feature flags
 
@@ -149,7 +149,7 @@ CSS Modules (`*.module.css`) + inline styles. No Tailwind. Font: Manrope. Icons:
 
 ### Testing
 
-Jest + React Testing Library, tests in `__tests__/` next to the source. `jest.config.js` un-ignores ESM packages (`jose`, `@upstash/*`) through a pnpm-aware `transformIgnorePatterns`, and maps `@upstash/*` to hand-written mocks in `__mocks__/`. Mobile uses `jest-expo` with `@testing-library/react-native`.
+Jest + React Testing Library, tests in `__tests__/` next to the source. `jest.setup.js` globally stubs Prisma, `lib/audit`, `lib/i18n/context`, `jose` and `next/navigation`; a test of the real module calls `jest.unmock`. `jest.config.js` un-ignores ESM packages (`jose`, `@upstash/*`) through a pnpm-aware `transformIgnorePatterns`, and maps `@upstash/*` to hand-written mocks in `__mocks__/`. Mobile uses `jest-expo` with `@testing-library/react-native`.
 
 ### E2E (Playwright)
 
@@ -176,7 +176,7 @@ E2E_ALLOW_WRITES=1 pnpm --filter @dastiyor/web exec playwright test e2e/flows/si
 
 ### External services
 
-Supabase (required). Optional, each degrading gracefully when unset: Brevo (email/SMS), Payom.tj (SMS to +992), SmartPay TJ (payments), Upstash Redis (rate limiting), Vercel Blob (uploads), VAPID web push, Sentry (`sentry.{client,server}.config.ts`), PostHog (mobile via `EXPO_PUBLIC_POSTHOG_KEY` on EAS; web via `NEXT_PUBLIC_POSTHOG_KEY`, proxied through `/ingest`). One Vercel cron: `/api/cron/expire-subscriptions` daily at 02:00. The team is on Vercel Hobby (daily crons only), so `/api/cron/send-task-alerts`, which sends PRO's new-task alerts 15 minutes late, is called every 5 minutes by `.github/workflows/task-alerts.yml` with the `CRON_SECRET` repo secret. GitHub runs scheduled workflows only from `main`, and late. On Vercel Pro, move it to a `vercel.json` cron and delete the workflow.
+Supabase (required). Optional, each degrading gracefully when unset: Brevo (email/SMS), Payom.tj (SMS to +992), SmartPay TJ (payments), Upstash Redis (rate limiting), Vercel Blob (uploads), VAPID web push, Sentry (`sentry.{client,server}.config.ts`), PostHog (mobile via `EXPO_PUBLIC_POSTHOG_KEY` on EAS; web via `NEXT_PUBLIC_POSTHOG_KEY`, proxied through `/ingest`). One Vercel cron: `/api/cron/expire-subscriptions` daily at 02:00. The team is on Vercel Hobby (daily crons only), so `/api/cron/send-task-alerts`, which sends PRO's new-task alerts 15 minutes late, is called every 5 minutes by `.github/workflows/task-alerts.yml` with the `CRON_SECRET` repo secret. GitHub runs scheduled workflows only from `main`, and very late: 13–28 Nov 2026 it ran about every 7 hours, and PRO alerts older than 2 hours are dropped. Replace it with an Upstash QStash schedule (owner's choice, 28 Nov 2026; needs their sign-in; the route takes `GET` with `Authorization: Bearer <CRON_SECRET>`, QStash sends `POST` unless told otherwise), or on Vercel Pro a `vercel.json` cron, then delete the workflow.
 
 **PostHog data warehouse.** PostHog syncs the `analytics` schema daily (views over User/Task/Response/Payment/Subscription/SourcingRequest with no email, phone or message text) through the read-only `posthog_ro` role, which can read only those views. Synced tables are named `postgres.dastiyor.<view>` with **snake_case** columns (`created_at`, `task_id`); a view with no rows gets no table until it has one, so a query on it errors "Unknown table" until then. Setup SQL and the dashboard queries live in `docs/analytics/posthog.sql`. posthog-js ignores automated browsers (`navigator.webdriver`), so verify web events from a real browser, not Playwright/DevTools.
 

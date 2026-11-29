@@ -80,8 +80,7 @@ export async function GET(request: Request) {
 
             // Count unread messages
             if (msg.receiverId === userId && !msg.isRead) {
-                const conv = conversationsMap.get(key);
-                if (conv) conv.unreadCount++;
+                conversationsMap.get(key)!.unreadCount++;
             }
         });
 

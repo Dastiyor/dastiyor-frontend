@@ -59,7 +59,7 @@ CI (`.github/workflows/`) runs `tsc --noEmit` → `lint` → `test` → `build` 
 
 Cookie/Bearer JWT (jose HS256, 30 days — `SESSION_MAX_AGE`) signed in `lib/auth.ts`. Users carry a `tokenVersion` column; logout and password change bump it, so signature validity alone is not enough.
 
-- **API routes** should use `requireAuth(request)` from `lib/require-auth.ts` — it handles Bearer *and* cookie, and calls `verifyJWTWithVersion` to reject revoked tokens. Roughly half the routes still call `verifyJWT` directly and skip the revocation check; prefer `requireAuth` in new code and when touching an old route.
+- **API routes** should use `requireAuth(request)` from `lib/require-auth.ts` — it handles Bearer *and* cookie, and calls `verifyJWTWithVersion` to reject revoked tokens. Use it for every new route; only `auth/logout` calls `verifyJWT` directly (a revoked token may still be logged out).
 - **Dashboard layouts** (`app/customer/layout.tsx`, `app/provider/layout.tsx`) each do their own server-side check — read cookie, verify, load the user, compare `tokenVersion`, `redirect('/login')` on any failure. `middleware.ts` only sets the CSP and security headers; auth lives in the layout or the route.
 - **OAuth** (`lib/oauth.ts`): matches on `googleId`/`appleId`, then falls back to matching by email and linking. The requested `role` (carried in the base64url OAuth `state` on web, in the POST body on mobile) is only honored when creating a brand-new user; an existing account keeps its stored role silently.
 - **Login is by SMS code first** (web and mobile), password second. `verify-send` type `LOGIN`, then `POST /api/auth/login/code` (`lib/sms-login.ts`); the path stays under `/api/auth/login` so mobile does not read its 401 as an expired session. An account with `phoneVerified: true` wins (oldest first). Without one, a number held by exactly one non-admin account signs into it and the code sets `phoneVerified` (logged `PHONE_VERIFIED_BY_LOGIN`); several unverified accounts on a number get `PASSWORD_REQUIRED` (resetting the password by SMS code verifies the number; both reset steps find the account through `lib/phone-account.ts`), and password login answers `PASSWORD_NOT_SET` for a phone account without a password. On web, `/login?method=password` is the password form.
@@ -98,13 +98,13 @@ Categories live in the `Category` table, edited from the separate **dastiyor-adm
 
 The footer's Contacts column comes from `SystemSetting['company']`, a JSON blob written by dastiyor-admin (Settings → Company). `lib/company.ts` → `getCompany()` reads it and merges over `lib/company-defaults.ts`, per key so a field cleared in the panel stays cleared. `app/layout.tsx` reads it server-side and passes it to `<Footer company={...} />` — do not fetch it from the client, the footer is on every public page. Seed with `prisma/seed-company.ts`.
 
-The logo and favicon inputs on that admin page are inert — bare `<input type="file">` with no handler. They save nothing, so there is no image field to read.
+That admin page has text fields only; there is no logo or favicon field to read.
 
 Cities have no table and stay static in `lib/config-fallback.ts`. Seed a fresh database with `prisma/seed-categories.ts`. Note `/api/config` has `revalidate = 60` and mobile caches for 10 minutes, so a newly added category can take about 11 minutes to appear.
 
 ### SEO and public claims
 
-The canonical host is `https://www.dastiyor.com` (`lib/site-url.ts`, used by the sitemap and robots). Each indexable page sets its own relative `alternates.canonical`; never put one in the root layout, every page would inherit it. Marketing copy states only what the product does: no ranking, user-count, document-check or payment-protection claims. Support hours are daily 9:00–22:00 Dushanbe time, as the Help and Safety pages say. The home page shows real open tasks or no task section.
+The canonical host is `https://www.dastiyor.com` (`lib/site-url.ts`, used by the sitemap and robots). Each indexable page sets its own relative `alternates.canonical`; never put one in the root layout, every page would inherit it. Marketing copy states only what the product does: no ranking, user-count, document-check or payment-protection claims. Support hours are daily 9:00–22:00 Dushanbe time, as the Help and Safety pages say. Users must be 18 or older (Terms and Privacy; owner's decision 28 Nov 2026), so store age ratings should say so too. The footer names "Dastiyor", not a company form. The "Verified provider" badge (`User.isVerified`) is granted by hand in the admin panel; nothing checks documents, so no copy may claim it does. The home page shows real open tasks or no task section.
 
 `/tasks` renders page 1 on the server through `lib/task-feed.ts`, which `GET /api/tasks` also uses (the mobile app reads that response). Long page text in two languages lives in `lib/i18n/pages/`; Terms and Privacy are still Russian only and need a human legal translation. The `/mobile-app` screenshots in `public/app/` are cropped from the App Store listing.
 
@@ -142,7 +142,6 @@ Plans are FREE / PRO / PRO+ / BUSINESS, defined once in `lib/plans.ts` (ids `pro
 - `lib/notifications/` — Brevo email + SMS; `lib/payom-sms.ts` takes +992 SMS when `PAYOM_API_HOST`/`PAYOM_API_TOKEN` are set (Brevo otherwise); `lib/web-push.ts` for VAPID push
 - `lib/payments/smartpay.ts` — SmartPay TJ merchant API (`SMARTPAY_API_KEY`, `SMARTPAY_WEBHOOK_SECRET`; webhook set up in the SmartPay dashboard, amounts in dirams). Falls back to a dev simulator when the key is absent, except in production, where checkout fails instead
 - `lib/i18n/`, `lib/features.ts`, `lib/phone-gate.ts` — above
-- `lib/env-validation.ts` exports `validateEnv()` but **nothing calls it**. It is not a startup check.
 
 ### Styling
 

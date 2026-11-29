@@ -119,7 +119,7 @@ export default function Footer({ company = COMPANY_DEFAULTS }: { company?: Compa
                     fontSize: '0.9rem'
                 }}>
                     <div>
-                        © {new Date().getFullYear()} Dastiyor Inc. {t('footer.allRightsReserved')}
+                        © {new Date().getFullYear()} Dastiyor. {t('footer.allRightsReserved')}
                     </div>
                     <div style={{ display: 'flex', gap: '32px' }}>
                         <Link href="/privacy" style={{ color: '#6B7280', textDecoration: 'none' }}>{t('footer.privacy')}</Link>

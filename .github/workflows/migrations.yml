@@ -1,0 +1,46 @@
+# Warns when the production database is missing a migration that is on this branch.
+#
+# Vercel never runs `prisma migrate deploy`, so code that ships before its
+# migration returns 500s. This check only reads the migration history
+# (`prisma migrate status`); it changes nothing and does not stop a deploy.
+# When it fails, apply the migrations by hand (`pnpm --filter @dastiyor/web
+# migrate`) and run it again.
+#
+# Needs the repository secret POSTGRES_URL_NON_POOLING.
+name: Migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/prisma/**'
+      - '.github/workflows/migrations.yml'
+  pull_request:
+    paths:
+      - 'apps/web/prisma/**'
+      - '.github/workflows/migrations.yml'
+  workflow_dispatch:
+
+jobs:
+  status:
+    # Pull requests from forks get no secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Compare production with prisma/migrations
+        shell: bash # pipefail: the step fails when prisma does
+        env:
+          POSTGRES_PRISMA_URL: ${{ secrets.POSTGRES_URL_NON_POOLING }}
+          POSTGRES_URL_NON_POOLING: ${{ secrets.POSTGRES_URL_NON_POOLING }}
+        # The repository is public, so the database address is kept out of the log.
+        run: |
+          pnpm --filter @dastiyor/web exec prisma migrate status 2>&1 |
+            sed -E 's/[A-Za-z0-9._-]+\.supabase\.(co|com)(:[0-9]+)?/<database>/g'

@@ -1,5 +1,6 @@
 'use client';
 
+import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
 import { useTranslation } from '@/lib/i18n';
 
@@ -14,6 +15,7 @@ export default function Error({
 
     useEffect(() => {
         console.error(error);
+        Sentry.captureException(error);
     }, [error]);
 
     return (

@@ -209,7 +209,7 @@
       [
         "@sentry/react-native/expo",
         {
-          "organization": "dastiyor",
+          "organization": "dastiyor-3a",
           "project": "react-native",
           "url": "https://sentry.io/"
         }

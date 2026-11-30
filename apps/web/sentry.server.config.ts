@@ -1,16 +1,10 @@
 import * as Sentry from '@sentry/nextjs';
+import { sentryOptions } from './lib/sentry-options';
 
 Sentry.init({
+    ...sentryOptions,
     dsn: process.env.SENTRY_DSN,
     enabled: !!process.env.SENTRY_DSN,
-    environment: process.env.NODE_ENV,
-    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
-    // Attach correlation ID from middleware as a tag on every event
-    beforeSend(event, hint) {
-        const req = hint?.originalException as { correlationId?: string } | undefined;
-        if (req?.correlationId) {
-            event.tags = { ...event.tags, correlation_id: req.correlationId };
-        }
-        return event;
-    },
+    // Most routes catch their errors, log them with console.error and answer 500.
+    integrations: [Sentry.captureConsoleIntegration({ levels: ['error'] })],
 });

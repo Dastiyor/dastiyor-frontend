@@ -1,5 +1,6 @@
 'use client';
 
+import * as Sentry from '@sentry/nextjs';
 import { useEffect, useState } from 'react';
 
 // ponytail: global-error replaces the root layout, so I18nProvider is gone and
@@ -29,6 +30,7 @@ export default function GlobalError({
 
     useEffect(() => {
         console.error(error);
+        Sentry.captureException(error);
     }, [error]);
 
     useEffect(() => {

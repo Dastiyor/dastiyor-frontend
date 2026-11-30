@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 
 // Security headers and CSP are now set in middleware.ts (nonce-based CSP).
 // next.config.ts only keeps non-security response headers here.
@@ -25,4 +26,11 @@ const nextConfig: NextConfig = {
     },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+    org: "dastiyor-3a",
+    project: "javascript-nextjs",
+    telemetry: false,
+    silent: !process.env.CI,
+    // Source maps are uploaded only when the build has a token for that org.
+    sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+});

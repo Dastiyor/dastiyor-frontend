@@ -1,0 +1,21 @@
+iOS 1.3.0 (build 35): App Store Connect text
+
+=== What's New (Russian localization) ===
+
+• Вход по номеру телефона и коду из SMS. Пароль и email при регистрации теперь необязательны.
+• Роль заказчика или исполнителя выбирается после регистрации.
+• Задание можно заполнить без входа в аккаунт: черновик сохраняется, а при разрешённых уведомлениях приложение напомнит о нём.
+• Форма задания стала удобнее: подсказки об ошибках рядом с полями и бюджет «Договорная».
+• Количество заданий видно в категориях.
+• Новые экраны входа и регистрации: удобный ввод кода и выбор языка.
+• Разрешение на уведомления запрашивается позже, после полезного действия.
+• Исправлено зависание на заставке и другие мелкие ошибки.
+
+=== App Review notes ===
+
+The notes on App Store Connect hold the demo account passwords, so the full text is not kept here (this repository is public). On 29 Nov 2026 the existing notes were kept and these points added:
+
+- The sign-in screen asks for an SMS code by default. Reviewers tap "Войти по паролю" (Sign in with a password) and use a demo account's email and password; no SMS is needed.
+- Subscriptions: PROVIDER demo account, then Profile → Подписка.
+- Account deletion: Profile → "Удалить аккаунт" (Delete Account). Users must be 18 or older.
+- New in 1.3.0: sign-in by phone and SMS code, role choice after signup, task drafts with a local reminder, a later notification permission prompt, the system rating prompt after a positive review, and iOS app language settings (English, Russian, Tajik).

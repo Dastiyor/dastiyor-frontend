@@ -9,7 +9,8 @@ import {
   ScrollView,
 } from 'react-native';
 import { Text } from '@/components/AppText';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useAuth } from '@/contexts/AuthContext';
 import { goBack } from '@/lib/nav';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
@@ -34,7 +35,10 @@ export default function ForgotPasswordScreen() {
   const fp = t.forgotPassword;
   // Phone or email: phone-only signups have no reachable address, so the code
   // goes out by SMS for them. The server decides which by the shape of this.
-  const [identifier, setIdentifier] = useState('');
+  // Filled in when a signed-in person comes from "change password".
+  const params = useLocalSearchParams<{ identifier?: string }>();
+  const { user } = useAuth();
+  const [identifier, setIdentifier] = useState(params.identifier ?? '');
   const [loading, setLoading] = useState(false);
   const [identifierError, setIdentifierError] = useState<string | undefined>();
 
@@ -95,7 +99,7 @@ export default function ForgotPasswordScreen() {
         </GradientButton>
 
         <TouchableOpacity style={styles.backLink} onPress={() => goBack()}>
-          <Text style={styles.backLinkText}>{fp.backToLogin}</Text>
+          <Text style={styles.backLinkText}>{user ? t.navigation.back : fp.backToLogin}</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>

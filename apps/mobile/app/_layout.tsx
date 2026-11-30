@@ -39,9 +39,15 @@ function ThemedStack() {
   // A Google/Apple account has no phone until it verifies one, and the server
   // says so on the user. Hold it on verify-phone from wherever it lands --
   // sign-in, cold start, or backing out of the screen.
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const segments = useSegments();
   const currentScreen = screenName(segments);
+  // app/index hides the splash, but a link that launches the app opens its own
+  // screen without ever mounting it.
+  const openedElsewhere = !loading && !!(segments as string[])[0];
+  useEffect(() => {
+    if (openedElsewhere) SplashScreen.hideAsync().catch(() => {});
+  }, [openedElsewhere]);
   useEffect(() => {
     screen(currentScreen);
   }, [currentScreen]);

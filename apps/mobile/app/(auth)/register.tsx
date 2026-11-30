@@ -490,14 +490,15 @@ export default function RegisterScreen() {
         >
           <Icon name={legalAccepted ? 'checkbox' : 'square-outline'} size={22} color={legalAccepted ? colors.accent : colors.textTertiary} />
           <Text style={[styles.legalText, { color: colors.textSecondary }]}>
-            {t.legal.consent}{' '}
+            {t.legal.consentBefore}
             <Text style={{ color: colors.accent }} onPress={(e) => { e.stopPropagation?.(); openTermsOfService().catch(() => {}); }}>
-              {t.legal.terms}
+              {t.legal.consentTerms}
             </Text>
-            {' / '}
+            {t.legal.consentBetween}
             <Text style={{ color: colors.accent }} onPress={(e) => { e.stopPropagation?.(); openPrivacyPolicy().catch(() => {}); }}>
-              {t.legal.privacy}
+              {t.legal.consentPrivacy}
             </Text>
+            {t.legal.consentAfter}
           </Text>
         </TouchableOpacity>
         <FieldError message={fieldErrors.consent} style={styles.consentError} />

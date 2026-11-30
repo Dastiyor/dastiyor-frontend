@@ -8,7 +8,9 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Text } from '@/components/AppText';
+import { router } from 'expo-router';
 import { goBack } from '@/lib/nav';
+import { useAuth } from '@/contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
 import { useKeyboardAwareScroll } from '@/lib/useKeyboardAwareScroll';
@@ -28,6 +30,9 @@ export default function ChangePasswordScreen() {
   const keyboardOffset = useKeyboardOffset();
   const kbScroll = useKeyboardAwareScroll();
   const cp = t.changePassword;
+  const { user } = useAuth();
+  // The number or address the code would go to; a placeholder address gets no mail.
+  const resetTo = user?.phone || (user?.email?.endsWith('@phone.dastiyor.local') ? '' : user?.email) || '';
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -65,6 +70,14 @@ export default function ChangePasswordScreen() {
         <Text style={[styles.label, { color: colors.text }]}>{cp.current}</Text>
         <PasswordInput {...share} value={current} onChangeText={(v) => { setCurrent(v); clearError('current'); }} autoComplete="password" placeholder="••••••••" hasError={!!fieldErrors.current} />
         <FieldError message={fieldErrors.current} />
+        {/* Accounts made by SMS, Google or Apple have no password to type above. */}
+        <TouchableOpacity
+          style={styles.noPassword}
+          onPress={() => router.push({ pathname: '/(auth)/forgot-password', params: { identifier: resetTo } })}
+          accessibilityRole="link"
+        >
+          <Text style={[styles.noPasswordText, { color: colors.accent }]}>{cp.noPassword}</Text>
+        </TouchableOpacity>
 
         <Text style={[styles.label, { color: colors.text }]}>{cp.new}</Text>
         <PasswordInput
@@ -99,6 +112,8 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scroll: { padding: 20, paddingBottom: 40 },
   label: { fontSize: 13, fontWeight: '700', color: '#374151', marginBottom: 8 },
+  noPassword: { marginBottom: 18 },
+  noPasswordText: { fontSize: 13, fontWeight: '600' },
   pwOk: { fontSize: 12, color: '#059669', fontWeight: '500', marginBottom: 14 },
   pwErr: { fontSize: 12, color: '#DC2626', marginBottom: 2 },
   btn: { backgroundColor: '#2563EB', borderRadius: 14, padding: 16, alignItems: 'center', marginTop: 8 },

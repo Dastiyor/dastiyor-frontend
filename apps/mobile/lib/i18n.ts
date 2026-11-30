@@ -255,6 +255,7 @@ const translations = {
       confirmPh: 'Repeat password',
       btn: 'Change Password',
       success: 'Password changed successfully',
+      noPassword: 'No password yet, or forgot it? Set one with a code',
       errFill: 'Fill in all fields',
       errLength: 'New password must be at least 8 characters',
       errMatch: 'Passwords do not match',
@@ -508,7 +509,11 @@ const translations = {
     legal: {
       privacy: 'Privacy Policy',
       terms: 'Terms of Service',
-      consent: 'I agree to the Terms of Service and Privacy Policy',
+      consentBefore: 'I agree to the ',
+      consentTerms: 'Terms of Service',
+      consentBetween: ' and ',
+      consentPrivacy: 'Privacy Policy',
+      consentAfter: '',
       consentRequired: 'Please accept the Terms and Privacy Policy',
     },
     login: {
@@ -936,6 +941,7 @@ const translations = {
       confirmPh: 'Повторите пароль',
       btn: 'Сменить пароль',
       success: 'Пароль успешно изменён',
+      noPassword: 'Нет пароля или забыли его? Задайте новый по коду',
       errFill: 'Заполните все поля',
       errLength: 'Новый пароль должен быть не менее 8 символов',
       errMatch: 'Пароли не совпадают',
@@ -1188,7 +1194,11 @@ const translations = {
     legal: {
       privacy: 'Политика конфиденциальности',
       terms: 'Условия использования',
-      consent: 'Я согласен с Условиями использования и Политикой конфиденциальности',
+      consentBefore: 'Я согласен с ',
+      consentTerms: 'Условиями использования',
+      consentBetween: ' и ',
+      consentPrivacy: 'Политикой конфиденциальности',
+      consentAfter: '',
       consentRequired: 'Примите Условия и Политику конфиденциальности',
     },
     login: {
@@ -1616,6 +1626,7 @@ const translations = {
       confirmPh: 'Паролро такрор кунед',
       btn: 'Иваз кардани парол',
       success: 'Парол бомуваффақият иваз шуд',
+      noPassword: 'Парол надоред ё фаромӯш кардед? Бо рамз пароли нав гузоред',
       errFill: 'Ҳамаи майдонҳоро пур кунед',
       errLength: 'Пароли нав бояд ҳадди аққал 8 аломат дошта бошад',
       errMatch: 'Паролҳо мувофиқат намекунанд',
@@ -1869,7 +1880,11 @@ const translations = {
     legal: {
       privacy: 'Сиёсати махфият',
       terms: 'Шартҳои истифода',
-      consent: 'Ман бо Шартҳои истифода ва Сиёсати махфият розӣ ҳастам',
+      consentBefore: 'Ман бо ',
+      consentTerms: 'Шартҳои истифода',
+      consentBetween: ' ва ',
+      consentPrivacy: 'Сиёсати махфият',
+      consentAfter: ' розӣ ҳастам',
       consentRequired: 'Лутфан Шартҳо ва Сиёсати махфиятро қабул кунед',
     },
     login: {

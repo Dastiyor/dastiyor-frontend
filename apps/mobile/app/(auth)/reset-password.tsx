@@ -12,6 +12,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthBackground } from '@/components/AuthBackground';
 import { useAuthTopSpacing } from '@/lib/authLayout';
+import { useAuth } from '@/contexts/AuthContext';
+import { goBack } from '@/lib/nav';
 import { api } from '@/lib/api-client';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -30,6 +32,7 @@ export default function ResetPasswordScreen() {
   const insets = useSafeAreaInsets();
   const top = useAuthTopSpacing();
   const rp = t.resetPassword;
+  const { user, logout } = useAuth();
   const { identifier } = useLocalSearchParams<{ identifier: string }>();
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -69,7 +72,9 @@ export default function ResetPasswordScreen() {
         password,
       });
       Alert.alert(t.common.ok, rp.success, [
-        { text: t.common.ok, onPress: () => router.replace('/(auth)/login') },
+        // The reset revokes every session, so someone signed in is signed out
+        // properly (logout also lands on the sign-in screen).
+        { text: t.common.ok, onPress: () => (user ? logout() : router.replace('/(auth)/login')) },
       ], { icon: 'success' });
     } catch (e) {
       Alert.alert(t.common.error, (e as Error).message);
@@ -118,8 +123,8 @@ export default function ResetPasswordScreen() {
 
         {identifier ? <ResendCodeButton onResend={resendCode} disabled={loading} /> : null}
 
-        <TouchableOpacity style={styles.backLink} onPress={() => router.replace('/(auth)/login')}>
-          <Text style={styles.backLinkText}>{t.forgotPassword.backToLogin}</Text>
+        <TouchableOpacity style={styles.backLink} onPress={() => (user ? goBack() : router.replace('/(auth)/login'))}>
+          <Text style={styles.backLinkText}>{user ? t.navigation.back : t.forgotPassword.backToLogin}</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>

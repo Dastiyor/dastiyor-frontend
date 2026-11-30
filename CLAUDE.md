@@ -189,6 +189,7 @@ Supabase (required). Optional, each degrading gracefully when unset: Brevo (emai
 ### Mobile release builds
 
 - Android release builds run R8 code + resource shrinking (`expo-build-properties` in `app.json`). A new native library that uses reflection may need ProGuard keep rules; test a release build, not just dev.
+- `plugins/withSceneDelegate.js` moves iOS to the UIScene lifecycle (an app built with Xcode 27 traps at launch without it) and forwards links to the AppDelegate. The first store build with it needs a device check of cold-start links, Google and Apple sign-in, notification taps and purchases.
 - `ios/` and `android/` are generated (CNG) and git-ignored. Run `eas-cli` from `apps/mobile`, never the repo root (it writes stray `eas.json`/`app.json` there).
 - A local release build needs `ANDROID_HOME=$HOME/Library/Android/sdk` and `SENTRY_DISABLE_AUTO_UPLOAD=true` (no Sentry auth token locally): `npx expo prebuild --platform android --clean`, then `./gradlew :app:assembleRelease` in `android/`.
 - Gradle needs Java 17: `JAVA_HOME=/opt/homebrew/opt/openjdk@17` (Android Studio's bundled Java 25 fails).
@@ -220,7 +221,7 @@ From "Dastiyor website issues for development" (25 Nov 2026). State as of 27 Nov
 - App review (25 Nov 2026): Android push likely never worked; Firebase was set up and Android 1.2.2 (code 19) delivered a test push to a phone on 28 Nov 2026; the build is only in internal testing and still has to be promoted to production.
 - Telegram or WhatsApp support handle; support is still an email link (4.12).
 - Human legal translation of Terms and Privacy; both are Russian only.
-- Native-speaker proofreading of the new Tajik: `lib/i18n/pages/`, task templates, home page, `/mobile-app`, `/sourcing`, the admin panel's `subscriptions.sales` strings, and the app's `draftReminder` strings and `apps/mobile/locales/tg.json`.
+- Native-speaker proofreading of the new Tajik: `lib/i18n/pages/`, task templates, home page, `/mobile-app`, the Help and Safety payment and password answers, the app's `legal.consent*` and `changePassword.noPassword` strings, `/sourcing`, the admin panel's `subscriptions.sales` strings, and the app's `draftReminder` strings and `apps/mobile/locales/tg.json`.
 - Confirm support is staffed daily 9:00–22:00, as the site says.
 - Cancel the ad-like task "Сантехник" in the admin panel if still open (it showed on the home page).
 - Resubmit `https://www.dastiyor.com/sitemap.xml` in Google Search Console.

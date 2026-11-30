@@ -21,3 +21,20 @@ index 229dc58b2c69069aade23975fbe4be6d3d7420d8..27c683c7aa4307a7d30c56e0612f8a8e
        return true;
      }
  
+diff --git a/ios/RNSScreenStackHeaderConfig.mm b/ios/RNSScreenStackHeaderConfig.mm
+index 57ff861b84b6b85e5c9e91775e1638a31ffd68ab..2f239d3895d4be4b1930bc14bf1d6b7b289ff63d 100644
+--- a/ios/RNSScreenStackHeaderConfig.mm
++++ b/ios/RNSScreenStackHeaderConfig.mm
+@@ -678,6 +678,12 @@ + (void)updateViewController:(UIViewController *)vc
+         navitem.leftItemsSupplementBackButton = config.backButtonInCustomView;
+ #endif
+         UIBarButtonItem *buttonItem = [[UIBarButtonItem alloc] initWithCustomView:subview];
++        // Dastiyor patch: no round glass background behind our back arrow on iOS 26.
++#if !TARGET_OS_TV && defined(__IPHONE_26_0) && __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_26_0
++        if (@available(iOS 26.0, *)) {
++          buttonItem.hidesSharedBackground = YES;
++        }
++#endif
+         navitem.leftBarButtonItem = buttonItem;
+         break;
+       }

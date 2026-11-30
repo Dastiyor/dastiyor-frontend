@@ -23,5 +23,7 @@ export function HeaderBackArrow({ tintColor, label }: { tintColor?: string; labe
 }
 
 const styles = StyleSheet.create({
-  btn: { paddingVertical: 6, paddingRight: 8 },
+  // A square with the arrow in the middle: iOS 26 draws a round glass button
+  // around this view, and padding on one side only put the arrow off centre.
+  btn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 });

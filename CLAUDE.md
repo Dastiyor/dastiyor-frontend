@@ -190,6 +190,7 @@ Supabase (required). Optional, each degrading gracefully when unset: Brevo (emai
 
 - Android release builds run R8 code + resource shrinking (`expo-build-properties` in `app.json`). A new native library that uses reflection may need ProGuard keep rules; test a release build, not just dev.
 - `plugins/withSceneDelegate.js` moves iOS to the UIScene lifecycle (an app built with Xcode 27 traps at launch without it) and forwards links to the AppDelegate. The first store build with it needs a device check of cold-start links, Google and Apple sign-in, notification taps and purchases.
+- `patches/react-native-screens@4.16.0.patch` also removes the iOS 26 glass circle behind the header back arrow. It is native, so only store builds from iOS 1.3.0 (36) have it.
 - `ios/` and `android/` are generated (CNG) and git-ignored. Run `eas-cli` from `apps/mobile`, never the repo root (it writes stray `eas.json`/`app.json` there).
 - A local release build needs `ANDROID_HOME=$HOME/Library/Android/sdk` and `SENTRY_DISABLE_AUTO_UPLOAD=true` (no Sentry auth token locally): `npx expo prebuild --platform android --clean`, then `./gradlew :app:assembleRelease` in `android/`.
 - Gradle needs Java 17: `JAVA_HOME=/opt/homebrew/opt/openjdk@17` (Android Studio's bundled Java 25 fails).

@@ -80,6 +80,9 @@ function ThemedStack() {
     <StatusBar style={isDark ? 'light' : 'dark'} />
     <Stack
       screenOptions={{
+        // Without it a screen is the navigator's light grey until it draws itself:
+        // a white flash on every push in the dark theme.
+        contentStyle: { backgroundColor: colors.bg },
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
         headerShadowVisible: false,

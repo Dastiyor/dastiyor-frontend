@@ -6,6 +6,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import AuthLayout from '@/app/(auth)/_layout';
 import { leaveAuth, noteSignedInRole, returnToTaskAfterSignIn } from '@/lib/auth-return';
 import { replaceFromModal } from '@/lib/nav';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 
 jest.unmock('expo-router');
 jest.unmock('react-native-safe-area-context');
@@ -15,10 +16,12 @@ const page = (name: string) => function Page() { return <View><Text>{name}</Text
 // The real router, auth layout and helpers, with the screens stubbed.
 const routes = {
   _layout: () => (
-    <Stack>
-      <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="create-task" options={{ presentation: 'modal' }} />
-    </Stack>
+    <ThemeProvider>
+      <Stack>
+        <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="create-task" options={{ presentation: 'modal' }} />
+      </Stack>
+    </ThemeProvider>
   ),
   '(tabs)/index': page('home'),
   'create-task': page('task form'),

@@ -177,16 +177,18 @@ export function DialogHost() {
                     {confirm ? (
                         <View style={styles.confirm}>
                             <Text style={[styles.message, { color: colors.text }]}>{confirm.label}</Text>
-                            <Pressable
-                                onPress={() => { Clipboard.setString(confirm.phrase); setCopied(true); }}
-                                accessibilityRole="button"
-                                hitSlop={8}
-                                style={styles.copy}
-                            >
-                                <Text style={[styles.copyText, { color: colors.accent }]}>
-                                    {copied ? t.common.copied : t.common.copy}
-                                </Text>
-                            </Pressable>
+                            <View style={styles.phraseRow}>
+                                <Text style={[styles.phrase, { color: colors.text }]}>{confirm.phrase}</Text>
+                                <Pressable
+                                    onPress={() => { Clipboard.setString(confirm.phrase); setCopied(true); }}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={copied ? t.common.copied : t.common.copy}
+                                    hitSlop={10}
+                                    style={styles.copy}
+                                >
+                                    <Icon name={copied ? 'checkmark' : 'copy-outline'} size={22} color={colors.accent} />
+                                </Pressable>
+                            </View>
                             <TextInput
                                 style={[styles.input, { backgroundColor: colors.surfaceAlt, borderColor: colors.border, color: colors.text }]}
                                 value={typed}
@@ -284,8 +286,9 @@ const styles = StyleSheet.create({
     fill: { flex: 1 },
     backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 },
     confirm: { marginTop: 14 },
-    copy: { alignSelf: 'flex-start', paddingVertical: 6 },
-    copyText: { fontSize: 14, fontWeight: '700' },
+    phraseRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+    phrase: { fontSize: 15, fontWeight: '800' },
+    copy: { padding: 4 },
     input: { borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 15, marginTop: 6 },
     card: {
         width: '100%',

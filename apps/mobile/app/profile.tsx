@@ -28,6 +28,8 @@ import { TaskAlertsRow } from '@/components/TaskAlertsRow';
 import { MaskView } from '@/components/MaskView';
 
 const LOCALES: Locale[] = ['ru', 'tj', 'en'];
+/** Typed to delete the account. The same in every language, so it needs no second keyboard. */
+const DELETE_PHRASE = 'delete-my-account';
 
 const ROLE_COLORS: Record<string, { color: string; bg: string }> = {
   CUSTOMER: { color: '#2563EB', bg: 'rgba(37,99,235,0.15)' },
@@ -113,7 +115,7 @@ export default function ProfileScreen() {
         },
       },
     ], {
-      confirm: { label: p.deleteAccountTypeLabel.replace('{phrase}', p.deleteAccountPhrase), phrase: p.deleteAccountPhrase },
+      confirm: { label: p.deleteAccountTypeLabel, phrase: DELETE_PHRASE },
     });
   }
 

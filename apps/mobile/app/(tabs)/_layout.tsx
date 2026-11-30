@@ -4,6 +4,7 @@ import { Tabs, useFocusEffect, router } from 'expo-router';
 import { Icon, type IconName } from '@/components/Icon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { useNotifPrefs } from '@/contexts/NotifPrefsContext';
 import { api } from '@/lib/api-client';
 import { TabBar } from '@/components/TabBar';
@@ -28,6 +29,7 @@ function TabIcon(name: IconName) {
 export default function TabLayout() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { colors } = useTheme();
   const { popupsEnabled } = useNotifPrefs();
   // Guests are shown the customer-flavoured label: signing up as a customer is
   // the default path, and "+" opens the task form (sign-in is asked at Publish). Reading
@@ -120,6 +122,7 @@ export default function TabLayout() {
         />
       )}
       screenOptions={{
+        sceneStyle: { backgroundColor: colors.bg },
         headerShown: false,
       }}
     >

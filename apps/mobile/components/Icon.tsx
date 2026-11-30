@@ -17,6 +17,7 @@ import ClipboardText from 'iconsax-react-native/dist/cjs/ClipboardText';
 import Clock from 'iconsax-react-native/dist/cjs/Clock';
 import CloseCircle from 'iconsax-react-native/dist/cjs/CloseCircle';
 import CloudCross from 'iconsax-react-native/dist/cjs/CloudCross';
+import Copy from 'iconsax-react-native/dist/cjs/Copy';
 import Code from 'iconsax-react-native/dist/cjs/Code';
 import Code1 from 'iconsax-react-native/dist/cjs/Code1';
 import Colorfilter from 'iconsax-react-native/dist/cjs/Colorfilter';
@@ -120,6 +121,7 @@ const ICONS = {
   'code': [Code, 'Linear'],
   'color-palette-outline': [Colorfilter, 'Linear'],
   'construct-outline': [Setting2, 'Linear'],
+  'copy-outline': [Copy, 'Linear'],
   'cut-outline': [Scissor, 'Linear'],
   'desktop-outline': [Monitor, 'Linear'],
   'document-text': [DocumentText, 'Bulk'],

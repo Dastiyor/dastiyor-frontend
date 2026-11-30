@@ -153,9 +153,10 @@ describe('a dialog that asks for a phrase first', () => {
     const copy = jest.spyOn(Clipboard, 'setString').mockImplementation(() => {});
     host();
     ask(jest.fn());
-    fireEvent.press(screen.getByText(common.copy));
+    expect(screen.getByText('удалить мой аккаунт')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: common.copy }));
     expect(copy).toHaveBeenCalledWith('удалить мой аккаунт');
-    expect(screen.getByText(common.copied)).toBeTruthy();
+    expect(screen.getByRole('button', { name: common.copied })).toBeTruthy();
     // Copying is not typing: the button stays off until the field has the phrase.
     expect(screen.getByRole('button', { name: 'Удалить' })).toBeDisabled();
     copy.mockRestore();

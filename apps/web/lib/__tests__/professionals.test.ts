@@ -37,6 +37,13 @@ describe('searchProfessionals', () => {
         expect(flat(countCall())).toContain(`u.role = 'PROVIDER'`);
     });
 
+    it('compares stored UTC dates with the time in UTC, whatever zone the database is in', async () => {
+        await searchProfessionals({ category: 'Ремонт' });
+        const sql = flat(rowsCall());
+        expect(sql.match(/now\(\) AT TIME ZONE 'UTC'/g)).toHaveLength(4);
+        expect(sql).not.toMatch(/> now\(\)/);
+    });
+
     it('escapes LIKE wildcards in q', async () => {
         await searchProfessionals({ q: '50%_\\x' });
 
@@ -82,7 +89,7 @@ describe('searchProfessionals', () => {
 
     it('expired subscription does not count', async () => {
         await searchProfessionals({});
-        expect(flat(rowsCall())).toMatch(/s\."isActive" AND s\."endDate" > now\(\)/);
+        expect(flat(rowsCall())).toMatch(/s\."isActive" AND s\."endDate" > \(now\(\) AT TIME ZONE 'UTC'\)/);
     });
 
     it('tier ranks first only when subscriptions are enabled', async () => {
@@ -103,14 +110,14 @@ describe('searchProfessionals', () => {
         await searchProfessionals({});
         const sql = flat(rowsCall());
         expect(sql).not.toMatch(/JOIN "ProfilePromotion"/);
-        expect(sql).toMatch(/SELECT MAX\(pp\."endsAt"\) FROM "ProfilePromotion" pp WHERE pp\."userId" = u\.id AND pp\.category IS NULL AND pp\."endsAt" > now\(\)\) AS "promotedUntil"/);
+        expect(sql).toMatch(/SELECT MAX\(pp\."endsAt"\) FROM "ProfilePromotion" pp WHERE pp\."userId" = u\.id AND pp\.category IS NULL AND pp\."endsAt" > \(now\(\) AT TIME ZONE 'UTC'\)\) AS "promotedUntil"/);
         // no category searched: nobody is pinned
         expect(sql).toContain('false AS pinned');
     });
 
     it('pinned means pinned in the searched category', async () => {
         await searchProfessionals({ category: 'Ремонт' });
-        expect(flat(rowsCall())).toMatch(/EXISTS \(SELECT 1 FROM "ProfilePromotion" pp WHERE pp\."userId" = u\.id AND pp\.category = \? AND pp\."endsAt" > now\(\)\) AS pinned/);
+        expect(flat(rowsCall())).toMatch(/EXISTS \(SELECT 1 FROM "ProfilePromotion" pp WHERE pp\."userId" = u\.id AND pp\.category = \? AND pp\."endsAt" > \(now\(\) AT TIME ZONE 'UTC'\)\) AS pinned/);
         expect(rowsCall().values.filter(v => v === 'Ремонт')).toHaveLength(2);
     });
 

@@ -114,6 +114,13 @@ describe('SubscriptionPlans', () => {
       expect(P.getOfferings).not.toHaveBeenCalled();
     });
 
+    it('shows no Manage link for an App Store plan, which it could not open', async () => {
+      get.mockResolvedValue({ subscription: { plan: 'pro', isCurrentlyActive: true, endDate: '2026-12-13T00:00:00Z', source: 'store' } });
+      const screen = setupNoStore();
+      expect(await screen.findByText('Current plan: PRO')).toBeTruthy();
+      expect(screen.queryByText('Manage subscription')).toBeNull();
+    });
+
     it('shows a plan bought elsewhere as current, with no Manage link', async () => {
       get.mockResolvedValue({ subscription: { plan: 'pro_plus', isCurrentlyActive: true, endDate: '2026-12-13T00:00:00Z', source: 'web' } });
       const screen = setupNoStore();

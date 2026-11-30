@@ -65,6 +65,9 @@ export async function searchProfessionals(search: ProfessionalSearch): Promise<P
     const limit = search.limit ?? DEFAULT_LIMIT;
     const sort = search.sort ?? 'rating';
 
+    // Dates are stored as UTC without a zone. A bare now() is read in the database
+    // session's zone, so off UTC promotions and plans ended hours early or late.
+    const utcNow = Prisma.sql`(now() AT TIME ZONE 'UTC')`;
     const filters: Prisma.Sql[] = [Prisma.sql`u.role = 'PROVIDER'`];
     if (search.q) {
         const like = `%${search.q.replace(/[\\%_]/g, '\\$&')}%`;
@@ -78,7 +81,7 @@ export async function searchProfessionals(search: ProfessionalSearch): Promise<P
     const live = tiersLive();
     const tierRank = live ? Prisma.sql`pinned DESC, promoted DESC, tier_rank DESC, ` : Prisma.empty;
     const pinned = search.category
-        ? Prisma.sql`EXISTS (SELECT 1 FROM "ProfilePromotion" pp WHERE pp."userId" = u.id AND pp.category = ${search.category} AND pp."endsAt" > now())`
+        ? Prisma.sql`EXISTS (SELECT 1 FROM "ProfilePromotion" pp WHERE pp."userId" = u.id AND pp.category = ${search.category} AND pp."endsAt" > ${utcNow})`
         : Prisma.sql`false`;
 
     const [rows, [{ total }]] = await Promise.all([
@@ -94,9 +97,9 @@ export async function searchProfessionals(search: ProfessionalSearch): Promise<P
                         WHEN s.plan IN ('pro', 'basic') THEN 1 ELSE 0 END AS tier_rank,
                    -- subqueries, not joins: a provider with several promotion rows must stay one row
                    (SELECT MAX(pp."endsAt") FROM "ProfilePromotion" pp
-                     WHERE pp."userId" = u.id AND pp.category IS NULL AND pp."endsAt" > now()) AS "promotedUntil",
+                     WHERE pp."userId" = u.id AND pp.category IS NULL AND pp."endsAt" > ${utcNow}) AS "promotedUntil",
                    EXISTS (SELECT 1 FROM "ProfilePromotion" pp
-                     WHERE pp."userId" = u.id AND pp.category IS NULL AND pp."endsAt" > now()) AS promoted,
+                     WHERE pp."userId" = u.id AND pp.category IS NULL AND pp."endsAt" > ${utcNow}) AS promoted,
                    ${pinned} AS pinned
             FROM "User" u
             LEFT JOIN (
@@ -107,7 +110,7 @@ export async function searchProfessionals(search: ProfessionalSearch): Promise<P
                 SELECT "assignedUserId", COUNT(*) AS completed
                 FROM "Task" WHERE status = 'COMPLETED' GROUP BY "assignedUserId"
             ) c ON c."assignedUserId" = u.id
-            LEFT JOIN "Subscription" s ON s."userId" = u.id AND s."isActive" AND s."endDate" > now()
+            LEFT JOIN "Subscription" s ON s."userId" = u.id AND s."isActive" AND s."endDate" > ${utcNow}
             WHERE ${where}
             ORDER BY ${tierRank}${orderFor(sort)}, u."createdAt" DESC, u.id
             LIMIT ${limit} OFFSET ${(page - 1) * limit}`),

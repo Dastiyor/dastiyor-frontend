@@ -112,7 +112,8 @@ export function SubscriptionPlans({ labels: l, storeReady, locale = 'ru' }: { la
             {(usage.limit === null ? l.usageUnlimited : l.usage).replace('{used}', String(usage.used)).replace('{limit}', String(usage.limit))}
           </Text>
         )}
-        {active?.source === 'store' && (
+        {/* Managing needs the store: without one (Android) the button would do nothing. */}
+        {storeReady && active?.source === 'store' && (
           <TouchableOpacity onPress={() => Purchases.showManageSubscriptions()} accessibilityRole="button">
             <Text style={styles.link}>{l.manage}</Text>
           </TouchableOpacity>

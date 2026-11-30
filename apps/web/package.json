@@ -10,6 +10,7 @@
     "dev": "next dev",
     "build": "next build",
     "migrate": "prisma migrate deploy",
+    "migrate:vercel": "[ \"$VERCEL_ENV\" != production ] || prisma migrate deploy",
     "start": "next start",
     "lint": "eslint",
     "test": "jest",

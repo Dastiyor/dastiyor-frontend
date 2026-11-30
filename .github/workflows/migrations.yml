@@ -1,30 +1,18 @@
-# Warns when the production database is missing a migration that is on this branch.
+# Shows whether the production database has every migration on this branch.
 #
-# Vercel never runs `prisma migrate deploy`, so code that ships before its
-# migration returns 500s. This check only reads the migration history
-# (`prisma migrate status`); it changes nothing and does not stop a deploy.
-# When it fails, apply the migrations by hand (`pnpm --filter @dastiyor/web
-# migrate`) and run it again.
+# Vercel production builds apply migrations themselves (`migrate:vercel` in
+# apps/web, called from vercel.json), so this runs by hand only: use it when a
+# production build fails at that step. It reads the migration history
+# (`prisma migrate status`) and changes nothing.
 #
 # Needs the repository secret POSTGRES_URL_NON_POOLING.
 name: Migrations
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/web/prisma/**'
-      - '.github/workflows/migrations.yml'
-  pull_request:
-    paths:
-      - 'apps/web/prisma/**'
-      - '.github/workflows/migrations.yml'
   workflow_dispatch:
 
 jobs:
   status:
-    # Pull requests from forks get no secrets.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

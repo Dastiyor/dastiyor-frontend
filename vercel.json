@@ -1,5 +1,5 @@
 {
-  "buildCommand": "turbo build",
+  "buildCommand": "pnpm --filter @dastiyor/web migrate:vercel && turbo build",
   "outputDirectory": "apps/web/.next",
   "installCommand": "pnpm install",
   "framework": "nextjs",

@@ -227,10 +227,10 @@ From "Dastiyor website issues for development" (25 Nov 2026). State as of 27 Nov
 - Local hero photo (2.5); Russian and Tajik store listings (5.2); a fresh Google Play release (5.1); ad campaign comparison (3.4); UTM links (6.5); team accounts in the PostHog test cohort (6.6).
 
 **Code, when asked**
-- Help answers are outdated: they say Pro is bought through the payment partner and passwords are reset by email.
+- When website checkout turns on, update the payment answers in `lib/i18n/pages/help.ts` and `safety.ts`; they say plans are bought in the iPhone app.
 - `robots.txt` disallows `/provider/`, so public specialist profiles are not crawlable.
 - Guests still sign in before writing a response (rest of 1.2).
 - Website analytics for specialist selected, job done and review left (the app sends these and purchases) (6.4).
-- Session replay in the app (6.1): not wanted for now (user, 28 Nov 2026). The options and masking are in the code; the recorder package was removed. To turn it on later: update the privacy policy and store privacy answers, `npx expo install @posthog/react-native-plugin` (check it suits the installed `posthog-react-native`), test a store build with it (Android release build too, for R8), set `EXPO_PUBLIC_POSTHOG_REPLAY=true` on EAS, enable replay in the PostHog project, and check recordings for unmasked personal data (names and task text are not masked).
+- Session replay in the app (6.1): not wanted for now (user, 28 Nov 2026). The website disables it in `lib/analytics.ts` (29 Nov 2026), although the PostHog project setting is on. The options and masking are in the code; the recorder package was removed. To turn it on later: update the privacy policy and store privacy answers, `npx expo install @posthog/react-native-plugin` (check it suits the installed `posthog-react-native`), test a store build with it (Android release build too, for R8), set `EXPO_PUBLIC_POSTHOG_REPLAY=true` on EAS, enable replay in the PostHog project, and check recordings for unmasked personal data (names and task text are not masked).
 - `/mobile-app` screenshots show the app in Tajik; make Russian ones with `apps/mobile/goldie`.
 - Low priority: login state across tabs (4.8), loading states (4.9), Instagram in-app browser errors (4.10, read the error in PostHog first), banner at 360 px (4.14), menu opening `/mobile-app` (4.15), header rage clicks (4.16), category + city SEO pages (rest of 4.1).

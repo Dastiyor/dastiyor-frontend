@@ -23,6 +23,8 @@ export function initAnalytics(): boolean {
             ui_host: 'https://us.posthog.com',
             defaults: '2025-05-24', // includes pageviews on client-side navigation
             person_profiles: 'identified_only',
+            // No session replay (owner's decision), whatever the PostHog project settings say.
+            disable_session_recording: true,
         });
         posthog.register({ platform: 'web' });
     }

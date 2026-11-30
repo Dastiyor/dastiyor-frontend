@@ -1,4 +1,4 @@
-import { Keyboard } from 'react-native';
+import { Clipboard, Keyboard } from 'react-native';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import { Alert, DialogHost } from '@/lib/dialog';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -115,5 +115,60 @@ describe('themed Alert', () => {
     fireEvent.press(await screen.findByText('ok'));
     flushFrame();
     expect(screen.getByText('Second')).toBeTruthy();
+  });
+});
+
+describe('a dialog that asks for a phrase first', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const ask = (onDelete: () => void) =>
+    act(() => {
+      Alert.alert('Удалить аккаунт', 'Навсегда', [
+        { text: 'Отмена', style: 'cancel' },
+        { text: 'Удалить', style: 'destructive', onPress: onDelete },
+      ], { confirm: { label: 'Введите фразу', phrase: 'удалить мой аккаунт' } });
+    });
+
+  it('keeps the destructive button off until the phrase is typed', () => {
+    const onDelete = jest.fn();
+    host();
+    ask(onDelete);
+    const button = () => screen.getByRole('button', { name: 'Удалить' });
+    expect(button()).toBeDisabled();
+    fireEvent.changeText(screen.getByLabelText('Введите фразу'), 'удалить аккаунт');
+    fireEvent.press(button());
+    flushFrame();
+    expect(onDelete).not.toHaveBeenCalled();
+
+    // Keyboards capitalise the first letter and add spaces; neither matters.
+    fireEvent.changeText(screen.getByLabelText('Введите фразу'), ' Удалить  мой аккаунт ');
+    expect(button()).toBeEnabled();
+    fireEvent.press(button());
+    flushFrame();
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('copies the phrase so it can be pasted', () => {
+    const copy = jest.spyOn(Clipboard, 'setString').mockImplementation(() => {});
+    host();
+    ask(jest.fn());
+    fireEvent.press(screen.getByText(common.copy));
+    expect(copy).toHaveBeenCalledWith('удалить мой аккаунт');
+    expect(screen.getByText(common.copied)).toBeTruthy();
+    // Copying is not typing: the button stays off until the field has the phrase.
+    expect(screen.getByRole('button', { name: 'Удалить' })).toBeDisabled();
+    copy.mockRestore();
+  });
+
+  it('starts empty the next time it is shown', () => {
+    host();
+    ask(jest.fn());
+    fireEvent.changeText(screen.getByLabelText('Введите фразу'), 'удалить мой аккаунт');
+    fireEvent.press(screen.getByText('Отмена'));
+    flushFrame();
+    ask(jest.fn());
+    expect(screen.getByLabelText('Введите фразу').props.value).toBe('');
+    expect(screen.getByRole('button', { name: 'Удалить' })).toBeDisabled();
   });
 });

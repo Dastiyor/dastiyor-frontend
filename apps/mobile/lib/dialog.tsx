@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/components/AppText';
+// Core Clipboard is deprecated but is in every installed build; expo-clipboard would
+// need a new store build. Replace it when React Native removes it.
+import { Clipboard, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/AppText';
 import { FullWindowOverlay } from 'react-native-screens';
 import { Icon } from '@/components/Icon';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -39,6 +41,17 @@ export interface DialogOptions {
      * need nothing; pass it for a success titled anything else.
      */
     icon?: DialogIcon;
+    /**
+     * Ask the person to type `phrase` first: the destructive button stays
+     * disabled until they have. `label` says what to type.
+     */
+    confirm?: { label: string; phrase: string };
+}
+
+/** Case and stray spaces don't count: phone keyboards add both. */
+export function matchesPhrase(typed: string, phrase: string): boolean {
+    const plain = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+    return plain(typed) === plain(phrase);
 }
 
 // success: white ✓ in a solid blue circle. error: a red outlined "!" on a soft
@@ -84,6 +97,8 @@ export function DialogHost() {
     const { colors, isDark } = useTheme();
     const { t } = useLanguage();
     const [current, setCurrent] = useState<DialogRequest | null>(null);
+    const [typed, setTyped] = useState('');
+    const [copied, setCopied] = useState(false);
 
     useEffect(() => {
         listener = (q) => setCurrent(q[0] ?? null);
@@ -94,6 +109,9 @@ export function DialogHost() {
     }, []);
 
     function close(action?: () => void) {
+        Keyboard.dismiss();
+        setTyped('');
+        setCopied(false);
         queue = queue.slice(1);
         setCurrent(null);
         // Next frame: the dialog is off screen before a handler can navigate.
@@ -125,11 +143,18 @@ export function DialogHost() {
     // cancel as a text link under them. Plain dialogs keep the side-by-side row.
     const stacked = !!badge || buttons.length > 2;
     const actions = badge ? buttons.filter((b) => b.style !== 'cancel') : buttons;
+    const confirm = current.options?.confirm;
+    const confirmed = !confirm || matchesPhrase(typed, confirm.phrase);
 
     return (
         <DialogPortal onRequestClose={dismiss}>
+            {/* Keeps the card above the keyboard while a phrase is being typed. */}
+            <KeyboardAvoidingView
+                style={[styles.fill, { backgroundColor: isDark ? 'rgba(0,0,0,0.65)' : 'rgba(17,24,39,0.45)' }]}
+                behavior="padding"
+            >
             <Pressable
-                style={[styles.backdrop, { backgroundColor: isDark ? 'rgba(0,0,0,0.65)' : 'rgba(17,24,39,0.45)' }]}
+                style={styles.backdrop}
                 onPress={cancelButton ? dismiss : undefined}
             >
                 {/* Swallow taps on the card itself. */}
@@ -149,6 +174,31 @@ export function DialogHost() {
                     {current.message ? (
                         <Text style={[styles.message, { color: colors.textSecondary }, badge && styles.centred]}>{current.message}</Text>
                     ) : null}
+                    {confirm ? (
+                        <View style={styles.confirm}>
+                            <Text style={[styles.message, { color: colors.text }]}>{confirm.label}</Text>
+                            <Pressable
+                                onPress={() => { Clipboard.setString(confirm.phrase); setCopied(true); }}
+                                accessibilityRole="button"
+                                hitSlop={8}
+                                style={styles.copy}
+                            >
+                                <Text style={[styles.copyText, { color: colors.accent }]}>
+                                    {copied ? t.common.copied : t.common.copy}
+                                </Text>
+                            </Pressable>
+                            <TextInput
+                                style={[styles.input, { backgroundColor: colors.surfaceAlt, borderColor: colors.border, color: colors.text }]}
+                                value={typed}
+                                onChangeText={setTyped}
+                                placeholder={confirm.phrase}
+                                placeholderTextColor={colors.textTertiary}
+                                autoCapitalize="none"
+                                autoCorrect={false}
+                                accessibilityLabel={confirm.label}
+                            />
+                        </View>
+                    ) : null}
 
                     <View style={[styles.actions, stacked && styles.actionsStacked, badge && styles.actionsBadge]}>
                         {actions.map((b, i) => {
@@ -156,15 +206,18 @@ export function DialogHost() {
                             const cancel = b.style === 'cancel';
                             const bg = destructive ? '#DC2626' : cancel ? 'transparent' : colors.accent;
                             const fg = cancel ? colors.textSecondary : '#FFFFFF';
+                            const locked = destructive && !confirmed;
                             return (
                                 <Pressable
                                     key={`${b.text ?? i}-${i}`}
                                     onPress={() => close(b.onPress)}
+                                    disabled={locked}
                                     accessibilityRole="button"
+                                    accessibilityState={{ disabled: locked }}
                                     style={({ pressed }) => [
                                         styles.button,
                                         stacked && styles.buttonStacked,
-                                        { backgroundColor: bg, opacity: pressed ? 0.75 : 1 },
+                                        { backgroundColor: bg, opacity: locked ? 0.4 : pressed ? 0.75 : 1 },
                                         cancel && { borderWidth: 1, borderColor: colors.border },
                                     ]}
                                 >
@@ -197,6 +250,7 @@ export function DialogHost() {
                     )}
                 </Pressable>
             </Pressable>
+            </KeyboardAvoidingView>
         </DialogPortal>
     );
 }
@@ -227,7 +281,12 @@ function DialogPortal({
 }
 
 const styles = StyleSheet.create({
+    fill: { flex: 1 },
     backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 },
+    confirm: { marginTop: 14 },
+    copy: { alignSelf: 'flex-start', paddingVertical: 6 },
+    copyText: { fontSize: 14, fontWeight: '700' },
+    input: { borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 15, marginTop: 6 },
     card: {
         width: '100%',
         maxWidth: 380,

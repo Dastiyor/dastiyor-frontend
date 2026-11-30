@@ -10,7 +10,7 @@ import { POST as submitDocs, GET as docStatus } from '../provider/verify/route';
 import { POST as addDevice, DELETE as removeDevice } from '../push/register-device/route';
 import { POST as subscribe, DELETE as unsubscribe } from '../push/subscribe/route';
 import { GET as vapidKey } from '../push/vapid-key/route';
-import { revalidate } from '../config/route';
+import { dynamic as configMode } from '../config/route';
 import { dynamic as healthMode } from '../health/route';
 import { dynamic as analyticsMode } from '../provider/analytics/route';
 import { requireAuth } from '@/lib/require-auth';
@@ -36,7 +36,7 @@ beforeEach(() => {
 afterAll(() => { process.env = ENV; });
 
 it('keeps the route caching settings', () => {
-    expect([revalidate, healthMode, analyticsMode]).toEqual([60, 'force-dynamic', 'force-dynamic']);
+    expect([configMode, healthMode, analyticsMode]).toEqual(['force-dynamic', 'force-dynamic', 'force-dynamic']);
 });
 
 describe.each([

@@ -33,3 +33,27 @@ describe('draft reminder tap', () => {
     expect(jest.requireMock('expo-router').router.push).toHaveBeenCalledWith('/create-task');
   });
 });
+
+describe('where a notification leads', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('opens the profile for a plan notice', () => {
+    for (const link of ['/subscription', '/provider/subscription', 'https://www.dastiyor.com/subscription?x=1']) {
+      expect(navigateFromNotificationData({ link })).toBe(true);
+    }
+    expect(router.push).toHaveBeenCalledTimes(3);
+    expect(router.push).toHaveBeenLastCalledWith('/profile');
+  });
+
+  it('opens the task a stored link names', () => {
+    expect(navigateFromNotificationData({ link: '/tasks/task-9' })).toBe(true);
+    expect(router.push).toHaveBeenCalledWith('/task/task-9');
+  });
+
+  it('says so when there is nowhere to go', () => {
+    for (const data of [{}, { link: null }, { link: '/somewhere' }, undefined]) {
+      expect(navigateFromNotificationData(data)).toBe(false);
+    }
+    expect(router.push).not.toHaveBeenCalled();
+  });
+});

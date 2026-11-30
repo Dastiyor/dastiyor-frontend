@@ -8,6 +8,7 @@ import { getServerTranslation } from '@/lib/i18n/server';
 import SwitchRoleLink from '@/components/SwitchRoleLink';
 import ReviewList from '@/components/reviews/ReviewList';
 import TaskAlertsSettings from '@/components/provider/TaskAlertsSettings';
+import PlanSummary from '@/components/provider/PlanSummary';
 import { alertPlan } from '@/lib/task-alerts';
 
 export default async function ProfilePage() {
@@ -147,6 +148,8 @@ export default async function ProfilePage() {
                     </div>
                 </div>
             </div>
+
+            <PlanSummary subscription={user.subscription} t={t} />
 
             {/* New-task alerts */}
             <TaskAlertsSettings initialEnabled={user.taskAlertsEnabled} plan={alertPlan(user.subscription) ?? 'free'} />

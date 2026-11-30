@@ -7,7 +7,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Text } from '@/components/AppText';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@/lib/api-client';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -18,6 +18,8 @@ import { timeAgo } from '@/lib/timeAgo';
 import type { AppNotification } from '@dastiyor/types';
 import { PressScale, FadeIn } from '@/components/Premium';
 import { MaskView } from '@/components/MaskView';
+import { Alert } from '@/lib/dialog';
+import { navigateFromNotificationData } from '@/lib/notifications-handler';
 
 const TYPE_ICON: Record<string, string> = {
   NEW_OFFER:      '📩',
@@ -57,20 +59,8 @@ export default function NotificationsScreen() {
   async function onRefresh() { setRefreshing(true); await load(); setRefreshing(false); }
 
   function handleTap(n: AppNotification) {
-    if (n.taskId) { router.push(`/task/${n.taskId}`); return; }
-    if (n.partnerId) {
-      router.push({ pathname: '/chat/[partnerId]', params: { partnerId: n.partnerId } });
-      return;
-    }
-    // fallback: parse legacy link field
-    const taskMatch = n.link?.match(/\/tasks\/([^/?]+)/);
-    if (taskMatch?.[1]) { router.push(`/task/${taskMatch[1]}`); return; }
-    const msgMatch = n.link?.match(/\/conversations\/([^/?]+)/);
-    if (msgMatch?.[1]) {
-      router.push({ pathname: '/chat/[partnerId]', params: { partnerId: msgMatch[1] } });
-      return;
-    }
-    toast.show(t.notifications.title, 'info');
+    // Nowhere to go: show the whole message, which the row cuts at two lines.
+    if (!navigateFromNotificationData(n)) Alert.alert(n.title, n.message);
   }
 
   const renderNotification = useCallback(({ item }: { item: AppNotification }) => (

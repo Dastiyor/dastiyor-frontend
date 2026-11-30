@@ -4,11 +4,12 @@
 
 import { router } from 'expo-router';
 
+/** A push payload, or a stored notification, whose unused fields are null. */
 type NotificationData = {
-  taskId?: string;
-  partnerId?: string;
-  link?: string;
-  url?: string;
+  taskId?: string | null;
+  partnerId?: string | null;
+  link?: string | null;
+  url?: string | null;
 };
 
 /**
@@ -29,12 +30,16 @@ function isForActiveConversation(data: NotificationData | undefined): boolean {
   return link.includes(`userId=${activePartnerId}`);
 }
 
-export function navigateFromNotificationData(data: NotificationData | undefined) {
-  if (!data) return;
+/**
+ * Open the screen a push or an in-app notification points at. False when it has
+ * nowhere to go (an admin message without a link), so the list can show it.
+ */
+export function navigateFromNotificationData(data: NotificationData | undefined): boolean {
+  if (!data) return false;
 
   if (data.taskId) {
     router.push(`/task/${data.taskId}`);
-    return;
+    return true;
   }
 
   if (data.partnerId) {
@@ -42,32 +47,39 @@ export function navigateFromNotificationData(data: NotificationData | undefined)
       pathname: '/chat/[partnerId]',
       params: { partnerId: String(data.partnerId) },
     });
-    return;
+    return true;
   }
 
   const link = data.link ?? data.url;
-  if (link) {
-    if (link === '/create-task') {
-      router.push('/create-task');
-      return;
-    }
-    const taskMatch = link.match(/\/tasks\/([^/?]+)/);
-    if (taskMatch?.[1]) {
-      router.push(`/task/${taskMatch[1]}`);
-      return;
-    }
-    const msgMatch = link.match(/\/conversations\/([^/?]+)/) ?? link.match(/userId=([^&]+)/);
-    if (msgMatch?.[1]) {
-      router.push({
-        pathname: '/chat/[partnerId]',
-        params: { partnerId: msgMatch[1] },
-      });
-      return;
-    }
-    if (link.includes('/notifications')) {
-      router.push('/notifications');
-    }
+  if (!link) return false;
+  if (link === '/create-task') {
+    router.push('/create-task');
+    return true;
   }
+  const taskMatch = link.match(/\/tasks\/([^/?]+)/);
+  if (taskMatch?.[1]) {
+    router.push(`/task/${taskMatch[1]}`);
+    return true;
+  }
+  const msgMatch = link.match(/\/conversations\/([^/?]+)/) ?? link.match(/userId=([^&]+)/);
+  if (msgMatch?.[1]) {
+    router.push({
+      pathname: '/chat/[partnerId]',
+      params: { partnerId: msgMatch[1] },
+    });
+    return true;
+  }
+  // Plan notices link to the website's subscription pages. The profile shows the
+  // plan, and its row to the plans screen only when that screen may be offered.
+  if (/\/subscription(?:[/?]|$)/.test(link)) {
+    router.push('/profile');
+    return true;
+  }
+  if (link.includes('/notifications')) {
+    router.push('/notifications');
+    return true;
+  }
+  return false;
 }
 /**
  * Expo Go (SDK 53+) stripped the remote-notifications native code out of

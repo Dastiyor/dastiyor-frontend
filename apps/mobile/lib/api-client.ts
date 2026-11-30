@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as storage from '@/lib/storage';
 import type { Locale } from '@/lib/i18n';
 import { translateServerError } from '@/lib/serverErrors';
@@ -83,6 +84,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = await getToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    // The admin switches plan sales per platform (see /api/config).
+    'X-App-Platform': Platform.OS,
     ...(options.headers as Record<string, string> ?? {}),
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;

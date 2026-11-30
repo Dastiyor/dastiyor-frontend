@@ -100,7 +100,7 @@ The footer's Contacts column comes from `SystemSetting['company']`, a JSON blob 
 
 That admin page has text fields only; there is no logo or favicon field to read.
 
-Cities have no table and stay static in `lib/config-fallback.ts`. Seed a fresh database with `prisma/seed-categories.ts`. Note `/api/config` has `revalidate = 60` and mobile caches for 10 minutes, so a newly added category can take about 11 minutes to appear.
+Cities have no table and stay static in `lib/config-fallback.ts`. Seed a fresh database with `prisma/seed-categories.ts`. `/api/config` is not cached on the server (it answers per platform) and mobile caches it for 10 minutes, so a newly added category can take about 10 minutes to appear.
 
 ### SEO and public claims
 
@@ -130,7 +130,7 @@ State as of November 2026: **plans are sold only in the iPhone app** (iOS 1.2.0,
 
 Plans are FREE / PRO / PRO+ / BUSINESS, defined once in `lib/plans.ts` (ids `pro`, `pro_plus`, `business`; prices, limits, badge text, feature-list i18n keys). Rows from before November 2026 may still say `basic`/`standard`/`premium`; `normalizePlan()` reads them as PRO/PRO+/BUSINESS, and checkout accepts only the new ids. `SUBSCRIPTION_GATE_ENABLED` switches on the monthly response limit (`lib/response-allowance.ts`: 30-day periods from a paid plan's start, the Dushanbe calendar month on FREE). Store products are `dastiyor_<plan>_<period>` with RevenueCat entitlements named after the plan ids. The daily cron reminds web (SmartPay) subscribers to renew 2–3 days before the end, because SmartPay plans do not renew by themselves.
 
-**Admin sales switch** (`lib/subscription-sales.ts`, `SystemSetting['subscriptions']`, dastiyor-admin → Subscriptions). Only `salesEnabled: false` does anything: `/api/config` reports both flags off (the app hides buying), web checkout refuses, and the response limit is not enforced. It never switches sales on past the env flags, and it leaves paid users' badges, ranking and features alone, so don't add it to `tiersLive()`. It cannot cancel App Store subscriptions; keep it on during App Store review. While off, the app's plans screen with Restore and Manage is hidden.
+**Admin sales switches** (`lib/subscription-sales.ts`, `SystemSetting['subscriptions']`, dastiyor-admin → Subscriptions): one for the iPhone app (`iosSalesEnabled`), one for the website and Android (`webAndroidSalesEnabled`); an old `salesEnabled` row speaks for both. Only `false` does anything, and it never switches sales on past the env flags. `/api/config` answers per caller (`lib/client-platform.ts`: the app's `X-App-Platform`, else React Native's User-Agent), so it must stay uncached; off reports both flags off there (the app hides buying), and web checkout refuses when the website switch is off. The response limit applies only while both are on. Paid users keep badges, ranking and features, so don't add them to `tiersLive()`. They cannot cancel App Store subscriptions; keep the iPhone one on during App Store review. While off, the app's plans screen is hidden; on iPhone the profile's plan card keeps Restore and Manage for people who already pay (`CurrentPlanCard`). The website shows a running plan on `/provider/profile` (`PlanSummary`), whatever the switches say.
 
 ### Key libraries
 
@@ -222,7 +222,7 @@ From "Dastiyor website issues for development" (25 Nov 2026). State as of 27 Nov
 - App review (25 Nov 2026): Android push likely never worked; Firebase was set up and Android 1.2.2 (code 19) delivered a test push to a phone on 28 Nov 2026; the build is only in internal testing and still has to be promoted to production.
 - Telegram or WhatsApp support handle; support is still an email link (4.12).
 - Human legal translation of Terms and Privacy; both are Russian only.
-- Native-speaker proofreading of the new Tajik: the website calendar (`calendar.*` in `tj.json`, names in `lib/calendar.ts`), `lib/i18n/pages/`, task templates, home page, `/mobile-app`, the Help and Safety payment and password answers, the app's `legal.consent*` and `changePassword.noPassword` strings, `/sourcing`, the admin panel's `subscriptions.sales` strings, and the app's `draftReminder` strings and `apps/mobile/locales/tg.json`.
+- Native-speaker proofreading of the new Tajik: the website calendar (`calendar.*` in `tj.json`, names in `lib/calendar.ts`), `lib/i18n/pages/`, task templates, home page, `/mobile-app`, the Help and Safety payment and password answers, the app's `legal.consent*`, `changePassword.noPassword`, `switchRole.hiddenProfile`, `deleteAccount*` and `common.copy*` strings, `/sourcing`, the admin panel's `subscriptions.sales` strings, and the app's `draftReminder` strings and `apps/mobile/locales/tg.json`.
 - Confirm support is staffed daily 9:00–22:00, as the site says.
 - Cancel the ad-like task "Сантехник" in the admin panel if still open (it showed on the home page).
 - Resubmit `https://www.dastiyor.com/sitemap.xml` in Google Search Console.

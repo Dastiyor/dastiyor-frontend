@@ -112,7 +112,9 @@ export default function ProfileScreen() {
           }
         },
       },
-    ]);
+    ], {
+      confirm: { label: p.deleteAccountTypeLabel.replace('{phrase}', p.deleteAccountPhrase), phrase: p.deleteAccountPhrase },
+    });
   }
 
   if (loading) {
@@ -279,10 +281,14 @@ export default function ProfileScreen() {
         </View>
 
         {/* Plan and promotions live on the plans screen; where that screen is switched off
-            (see /api/config) a paid provider sees them here. Both render nothing on FREE. */}
+            (see /api/config) a paid provider sees them here, and on iPhone can still manage
+            and restore the subscription. */}
         {user.role === 'PROVIDER' && !(config.subscriptionsEnabled && config.mobilePurchaseEnabled) ? (
           <>
-            <CurrentPlanCard labels={{ current: t.subscription.current, until: t.subscription.until }} locale={locale} />
+            <CurrentPlanCard
+              labels={{ current: t.subscription.current, until: t.subscription.until, manage: t.subscription.manage, restore: t.subscription.restore, error: t.common.error }}
+              locale={locale}
+            />
             <PromotionCard labels={{ ...t.promotions, error: t.common.error }} tr={tr} />
           </>
         ) : null}

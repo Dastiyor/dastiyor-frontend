@@ -42,7 +42,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     try {
         // Subscriptions are temporarily hidden (lib/features.ts) or switched off in the admin panel.
-        if (!SUBSCRIPTIONS_ENABLED || !(await isSubscriptionSalesEnabled())) {
+        if (!SUBSCRIPTIONS_ENABLED || !(await isSubscriptionSalesEnabled('web'))) {
             return NextResponse.json({ error: 'Подписки недоступны' }, { status: 404 });
         }
 

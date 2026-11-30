@@ -107,24 +107,20 @@ function ThemedStack() {
       <Stack.Screen name="change-password" options={{ title: nav.changePassword, ...back }} />
       <Stack.Screen name="switch-role" options={{ title: nav.switchRole, ...back }} />
       <Stack.Screen name="change-email" options={{ title: nav.changeEmail, ...back }} />
-      <Stack.Screen name="edit-profile" options={{ title: nav.editProfile, presentation: 'modal' }} />
+      <Stack.Screen name="edit-profile" options={{ title: nav.editProfile, ...back }} />
       <Stack.Screen name="portfolio" options={{ title: nav.portfolio, ...back }} />
       <Stack.Screen name="subscription" options={{ title: nav.subscription, ...back }} />
       <Stack.Screen name="analytics" options={{ title: t.analytics.title, ...back }} />
-      {/* Forced (see the guard above) it is a plain card with no way back. As a
-          modal, the replace to the tabs afterwards left them drawn inside the
-          sheet. Keyed on the route param, which unlike the user flag does not
-          change while the screen is mounted. */}
+      {/* Forced (see the guard above) it has no way back. Keyed on the route
+          param, which unlike the user flag does not change while the screen is
+          mounted. */}
       <Stack.Screen
         name="verify-phone"
         options={({ route }) => {
           const forced = (route.params as { forced?: string } | undefined)?.forced === '1';
-          return {
-            title: nav.verifyPhone,
-            presentation: forced ? 'card' : 'modal',
-            gestureEnabled: !forced,
-            headerBackVisible: !forced,
-          };
+          return forced
+            ? { title: nav.verifyPhone, gestureEnabled: false, headerBackVisible: false }
+            : { title: nav.verifyPhone, ...back };
         }}
       />
     </Stack>

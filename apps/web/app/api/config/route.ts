@@ -4,12 +4,14 @@ import { getCompany } from '@/lib/company';
 import { CITIES, ESTIMATED_TIMES } from '@/lib/config-fallback';
 import { SUBSCRIPTIONS_ENABLED } from '@/lib/features';
 import { isSubscriptionSalesEnabled } from '@/lib/subscription-sales';
+import { clientPlatform } from '@/lib/client-platform';
 
-// Short, so the admin's subscription switch reaches the app within minutes.
-export const revalidate = 60;
+// Never cached: the subscription flags depend on who is asking, and the admin's
+// switches should reach the app within minutes.
+export const dynamic = 'force-dynamic';
 
-export async function GET() {
-    const salesEnabled = await isSubscriptionSalesEnabled();
+export async function GET(request: Request) {
+    const salesEnabled = await isSubscriptionSalesEnabled(clientPlatform(request));
     const mobilePurchaseEnabled = salesEnabled && process.env.MOBILE_PURCHASE_ENABLED === 'true';
     return NextResponse.json({
         categories: await getCategories(),

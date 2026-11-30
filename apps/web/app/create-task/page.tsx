@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { MapPin, Lightbulb } from 'lucide-react';
 import { toast } from '@/components/ui/Toast';
+import DatePicker from '@/components/ui/DatePicker';
+import { toDay } from '@/lib/calendar';
 import { useTranslation } from '@/lib/i18n';
 import { CATEGORIES, CITIES } from '@/lib/config-fallback';
 import { looksLikeServiceAd } from '@/lib/service-ad';
@@ -93,6 +95,8 @@ export default function CreateTaskPage() {
                 const draft = JSON.parse(savedDraft);
                 // Drafts saved before Nov 2026 hold the Latin 'Dushanbe', which the API rejects.
                 if (!CITIES.includes(draft.city)) draft.city = DEFAULT_CITY;
+                // The calendar offers no past days, so an old draft's date is not carried over.
+                if (draft.dueDate && draft.dueDate.slice(0, 10) < toDay(new Date())) draft.dueDate = '';
                 setFormData(prev => ({ ...prev, ...draft }));
                 setHasDraft(true);
             } catch (e) {
@@ -270,7 +274,7 @@ export default function CreateTaskPage() {
                         {/* Progress Bar (Visual) */}
                         <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '16px 24px', marginBottom: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <span style={{ backgroundColor: '#DBEAFE', color: '#3B82F6', padding: '4px 12px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: '600' }}>{t('createTask.step1of4')}</span>
+                                <span style={{ backgroundColor: '#DBEAFE', color: 'var(--primary)', padding: '4px 12px', borderRadius: '4px', fontSize: '0.85rem', fontWeight: '600' }}>{t('createTask.step1of4')}</span>
                                 <span style={{ fontWeight: '600', color: '#111827' }}>{t('createTask.taskInfo')}</span>
                             </div>
                             <div style={{ color: '#6B7280', fontSize: '0.9rem' }}>{t('createTask.percentComplete25')}</div>
@@ -406,7 +410,7 @@ export default function CreateTaskPage() {
                                                     padding: '10px',
                                                     border: 'none',
                                                     backgroundColor: formData.urgency === u.id ? '#EFF6FF' : 'white',
-                                                    color: formData.urgency === u.id ? '#3B82F6' : '#6B7280',
+                                                    color: formData.urgency === u.id ? 'var(--primary)' : '#6B7280',
                                                     fontSize: '0.85rem',
                                                     cursor: 'pointer',
                                                     borderRight: '1px solid #E5E7EB',
@@ -435,12 +439,13 @@ export default function CreateTaskPage() {
                             </div>
 
                             <div style={{ marginBottom: '24px' }}>
-                                <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: '600', color: '#374151', marginBottom: '8px' }}>{t('createTask.dueDate')}</label>
-                                <input
-                                    type="datetime-local"
+                                <label id="task-due-label" htmlFor="task-due" style={fieldLabel}>{t('createTask.dueDate')}</label>
+                                <DatePicker
+                                    id="task-due"
+                                    labelId="task-due-label"
+                                    withTime
                                     value={formData.dueDate}
-                                    onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                                    style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #D1D5DB', outline: 'none' }}
+                                    onChange={(dueDate) => setFormData(prev => ({ ...prev, dueDate }))}
                                 />
                             </div>
 
@@ -458,18 +463,18 @@ export default function CreateTaskPage() {
                                             onClick={() => setFormData({ ...formData, budget: 'fixed' })}
                                             style={{
                                                 flex: 1, padding: '10px', borderRadius: '8px',
-                                                border: formData.budget === 'fixed' ? '2px solid #3B82F6' : '1px solid #D1D5DB',
+                                                border: formData.budget === 'fixed' ? '2px solid var(--primary)' : '1px solid #D1D5DB',
                                                 backgroundColor: formData.budget === 'fixed' ? '#EFF6FF' : 'white',
-                                                color: formData.budget === 'fixed' ? '#3B82F6' : '#6B7280',
+                                                color: formData.budget === 'fixed' ? 'var(--primary)' : '#6B7280',
                                                 fontWeight: '600', cursor: 'pointer'
                                             }}>{t('createTask.fixedPrice')}</button>
                                         <button
                                             onClick={() => setFormData({ ...formData, budget: 'negotiable', amount: '' })}
                                             style={{
                                                 flex: 1, padding: '10px', borderRadius: '8px',
-                                                border: formData.budget === 'negotiable' ? '2px solid #3B82F6' : '1px solid #D1D5DB',
+                                                border: formData.budget === 'negotiable' ? '2px solid var(--primary)' : '1px solid #D1D5DB',
                                                 backgroundColor: formData.budget === 'negotiable' ? '#EFF6FF' : 'white',
-                                                color: formData.budget === 'negotiable' ? '#3B82F6' : '#6B7280',
+                                                color: formData.budget === 'negotiable' ? 'var(--primary)' : '#6B7280',
                                                 fontWeight: '600', cursor: 'pointer'
                                             }}>{t('common.negotiable')}</button>
                                     </div>
@@ -559,7 +564,7 @@ export default function CreateTaskPage() {
                                 style={{
                                     padding: '12px 32px',
                                     borderRadius: '8px',
-                                    backgroundColor: '#06B6D4',
+                                    backgroundColor: 'var(--primary)',
                                     color: 'white',
                                     fontWeight: '600',
                                     border: 'none',
@@ -581,25 +586,25 @@ export default function CreateTaskPage() {
                             </div>
                             <ul style={{ listStyle: 'none', padding: 0, fontSize: '0.9rem', color: '#4B5563', display: 'flex', flexDirection: 'column', gap: '16px' }}>
                                 <li style={{ display: 'flex', gap: '12px' }}>
-                                    <span style={{ fontWeight: '700', color: '#0EA5E9', minWidth: '20px' }}>01</span>
+                                    <span style={{ fontWeight: '700', color: 'var(--primary)', minWidth: '20px' }}>01</span>
                                     <div><span style={{ fontWeight: '600', color: '#111827' }}>{t('createTask.tip1Title')}</span> {t('createTask.tip1Desc')}</div>
                                 </li>
                                 <li style={{ display: 'flex', gap: '12px' }}>
-                                    <span style={{ fontWeight: '700', color: '#0EA5E9', minWidth: '20px' }}>02</span>
+                                    <span style={{ fontWeight: '700', color: 'var(--primary)', minWidth: '20px' }}>02</span>
                                     <div><span style={{ fontWeight: '600', color: '#111827' }}>{t('createTask.tip2Title')}</span> {t('createTask.tip2Desc')}</div>
                                 </li>
                                 <li style={{ display: 'flex', gap: '12px' }}>
-                                    <span style={{ fontWeight: '700', color: '#0EA5E9', minWidth: '20px' }}>03</span>
+                                    <span style={{ fontWeight: '700', color: 'var(--primary)', minWidth: '20px' }}>03</span>
                                     <div><span style={{ fontWeight: '600', color: '#111827' }}>{t('createTask.tip3Title')}</span> {t('createTask.tip3Desc')}</div>
                                 </li>
                             </ul>
                         </div>
 
                         {/* Help Widget */}
-                        <div style={{ backgroundColor: '#E0F2FE', borderRadius: '16px', padding: '24px', color: '#0369A1' }}>
+                        <div style={{ backgroundColor: '#EFF6FF', borderRadius: '16px', padding: '24px', color: '#1D4ED8' }}>
                             <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '8px' }}>{t('createTask.helpTitle')}</h3>
                             <p style={{ fontSize: '0.9rem', marginBottom: '16px', lineHeight: '1.5' }}>{t('createTask.helpDesc')}</p>
-                            <button style={{ color: '#0284C7', fontWeight: '600', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontSize: '0.9rem' }}>{t('createTask.contactUs')}</button>
+                            <button style={{ color: 'var(--primary)', fontWeight: '600', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontSize: '0.9rem' }}>{t('createTask.contactUs')}</button>
                         </div>
                     </div>
                 </div>

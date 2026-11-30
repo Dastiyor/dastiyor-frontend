@@ -81,12 +81,12 @@ export default function MobileMenu({ user }: { user: UserInfo }) {
                     {t('header.findTasks')}
                 </Link>
                 {!user && (
-                    <Link href="/register?type=provider" onClick={close} style={{ padding: '14px 16px', borderRadius: '10px', fontWeight: '600', fontSize: '1rem', color: '#4F46E5', textDecoration: 'none', backgroundColor: '#EEF2FF' }}>
+                    <Link href="/register?type=provider" onClick={close} style={{ padding: '14px 16px', borderRadius: '10px', fontWeight: '600', fontSize: '1rem', color: 'var(--primary)', textDecoration: 'none', backgroundColor: '#EFF6FF' }}>
                         {t('header.becomeProvider')}
                     </Link>
                 )}
                 {(!user || user.role === 'CUSTOMER') && (
-                    <Link href={user ? '/customer/create-task' : '/create-task'} onClick={close} style={{ padding: '14px 16px', borderRadius: '10px', fontWeight: '700', fontSize: '1rem', color: 'white', textDecoration: 'none', backgroundColor: '#6366F1' }}>
+                    <Link href={user ? '/customer/create-task' : '/create-task'} onClick={close} style={{ padding: '14px 16px', borderRadius: '10px', fontWeight: '700', fontSize: '1rem', color: 'white', textDecoration: 'none', backgroundColor: 'var(--primary)' }}>
                         {t('header.createTask')}
                     </Link>
                 )}

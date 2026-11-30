@@ -105,7 +105,7 @@ export default function Hero() {
                         }}
                     />
                     <button onClick={handleSearch} style={{
-                        backgroundColor: '#6366F1', // Indigo-500 matching the image
+                        backgroundColor: 'var(--primary)',
                         color: 'white',
                         padding: '14px 40px',
                         borderRadius: '12px',

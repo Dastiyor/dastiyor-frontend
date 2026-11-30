@@ -51,7 +51,8 @@ export default function ProviderProfileScreen() {
 
   if (loading) return <ActivityIndicator style={styles.center} size="large" color={colors.accent} />;
 
-  if (error || !profile) return (
+  // A specialist who switched to customer has no public profile until they switch back.
+  if (error || !profile || profile.role !== 'PROVIDER') return (
     <View style={styles.center}>
       <Text style={[styles.errorText, { color: colors.textSecondary }]}>{error ?? pv.notFound}</Text>
       {error ? (

@@ -87,7 +87,7 @@ function ResetPasswordForm() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                background: 'var(--primary-gradient)'
             }}>
                 <div style={{
                     backgroundColor: 'white',
@@ -110,7 +110,7 @@ function ResetPasswordForm() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '20px',
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                background: 'var(--primary-gradient)'
             }}>
                 <div style={{
                     backgroundColor: 'white',
@@ -144,7 +144,7 @@ function ResetPasswordForm() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '20px',
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                background: 'var(--primary-gradient)'
             }}>
                 <div style={{
                     backgroundColor: 'white',
@@ -177,7 +177,7 @@ function ResetPasswordForm() {
             alignItems: 'center',
             justifyContent: 'center',
             padding: '20px',
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+            background: 'var(--primary-gradient)'
         }}>
             <div style={{
                 backgroundColor: 'white',
@@ -324,7 +324,7 @@ export default function ResetPasswordPage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                background: 'var(--primary-gradient)'
             }}>
                 <div style={{
                     backgroundColor: 'white',

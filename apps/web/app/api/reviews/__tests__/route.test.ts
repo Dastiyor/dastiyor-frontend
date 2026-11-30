@@ -90,6 +90,14 @@ describe('/api/reviews', () => {
         });
     });
 
+    it('GET returns nothing while the owner is a customer', async () => {
+        prismaMock.user.findUnique.mockResolvedValue({ role: 'CUSTOMER' } as never);
+        const response = await GET(new NextRequest('http://localhost/api/reviews?userId=provider-1'));
+
+        expect(await response.json()).toMatchObject({ reviews: [], stats: { totalReviews: 0, averageRating: 0 } });
+        expect(prismaMock.review.findMany).not.toHaveBeenCalled();
+    });
+
     describe('POST', () => {
         it('should return 401 if no token', async () => {
             (cookies as jest.Mock).mockResolvedValue({ get: jest.fn(() => undefined) });

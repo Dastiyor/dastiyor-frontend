@@ -81,12 +81,12 @@ export default function NotificationBell() {
 
     const getIcon = (type: string) => {
         switch (type) {
-            case 'NEW_MESSAGE': return <MessageSquare size={20} color="#6366F1" />;
+            case 'NEW_MESSAGE': return <MessageSquare size={20} color="var(--primary)" />;
             case 'OFFER_ACCEPTED': return <CheckCircle size={20} color="#10B981" />;
             case 'OFFER_REJECTED': return <XCircle size={20} color="#EF4444" />;
-            case 'TASK_COMPLETED': return <CheckSquare size={20} color="#3B82F6" />;
+            case 'TASK_COMPLETED': return <CheckSquare size={20} color="var(--primary)" />;
             case 'NEW_OFFER': return <MoneyIcon />;
-            case 'NEW_TASK': return <BriefcaseBusiness size={20} color="#0EA5E9" />;
+            case 'NEW_TASK': return <BriefcaseBusiness size={20} color="var(--primary)" />;
             default: return <Info size={20} color="#6B7280" />;
         }
     };
@@ -200,10 +200,10 @@ export default function NotificationBell() {
                                         textDecoration: 'none',
                                         color: 'inherit',
                                         transition: 'background-color 0.2s',
-                                        backgroundColor: notification.isRead ? 'transparent' : '#f0f9ff'
+                                        backgroundColor: notification.isRead ? 'transparent' : '#EFF6FF'
                                     }}
                                     onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f9fafb'}
-                                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = notification.isRead ? 'transparent' : '#f0f9ff'}
+                                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = notification.isRead ? 'transparent' : '#EFF6FF'}
                                 >
                                     <div style={{
                                         width: '40px',
@@ -233,7 +233,7 @@ export default function NotificationBell() {
                                             width: '8px',
                                             height: '8px',
                                             borderRadius: '50%',
-                                            backgroundColor: '#3B82F6',
+                                            backgroundColor: 'var(--primary)',
                                             marginTop: '6px'
                                         }} />
                                     )}

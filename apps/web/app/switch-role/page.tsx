@@ -97,6 +97,9 @@ export default function SwitchRolePage() {
                         {!preview.blocker && preview.openTasks > 0 && (
                             <p style={warningStyle}>{t('switchRole.openTasksWarning', { count: String(preview.openTasks) })}</p>
                         )}
+                        {!preview.blocker && !toProvider && (
+                            <p style={warningStyle}>{t('switchRole.hiddenProfileWarning')}</p>
+                        )}
                         {!preview.blocker && preview.pendingResponses > 0 && (
                             <p style={warningStyle}>{t('switchRole.pendingResponsesWarning', { count: String(preview.pendingResponses) })}</p>
                         )}

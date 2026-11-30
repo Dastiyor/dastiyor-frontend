@@ -148,6 +148,18 @@ export async function getPublicProfile(id: string, { reviewLimit = 20 } = {}) {
         },
     });
     if (!user) return null;
+    // Someone who switched to customer keeps their professional data, but it is
+    // not shown. Name and avatar stay: chats look the other person up here.
+    if (user.role !== 'PROVIDER') {
+        const { id: userId, fullName, avatar, role, createdAt } = user;
+        return {
+            id: userId, fullName, avatar, role, createdAt,
+            bio: null, skills: null, experienceYears: null, city: null, categories: [], isVerified: false,
+            completedCount: 0, avgRating: 0, reviewCount: 0,
+            ratingBreakdown: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as PublicProfile['ratingBreakdown'],
+            reviews: [], portfolio: [], tier: null,
+        };
+    }
 
     const visible = { reviewedId: id, hidden: false };
     const [completedCount, byRating, reviews, portfolio, tier] = await Promise.all([

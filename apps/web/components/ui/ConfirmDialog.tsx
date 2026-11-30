@@ -64,7 +64,7 @@ export function ConfirmDialog({
                 };
             default:
                 return {
-                    icon: '#3B82F6',
+                    icon: '#2563EB',
                     button: '#2563EB',
                     buttonHover: '#1D4ED8',
                     bg: '#EFF6FF',

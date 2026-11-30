@@ -73,13 +73,13 @@ export default function Features() {
                             <div className="glass-panel" style={{
                                 padding: '24px',
                                 marginBottom: '20px',
-                                borderLeft: '4px solid #3B82F6',
+                                borderLeft: '4px solid var(--primary)',
                                 display: 'flex',
                                 gap: '16px',
                                 alignItems: 'center',
                                 transform: 'translateX(20px)'
                             }}>
-                                <div style={{ background: '#DBEAFE', padding: '10px', borderRadius: '50%', color: '#3B82F6', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 0 }}><Shield size={24} /></div>
+                                <div style={{ background: '#DBEAFE', padding: '10px', borderRadius: '50%', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 0 }}><Shield size={24} /></div>
                                 <div>
                                     <div style={{ fontWeight: '600' }}>{t('features.securePaymentsBadge')}</div>
                                     <div style={{ fontSize: '0.9rem', color: 'var(--text-light)' }}>{t('features.securePaymentsBadgeDesc')}</div>

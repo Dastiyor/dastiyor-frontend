@@ -61,7 +61,7 @@ export default async function SubscriptionExpiredPage() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '8px',
-                            backgroundColor: '#6366F1',
+                            backgroundColor: 'var(--primary)',
                             color: 'white',
                             padding: '16px 32px',
                             borderRadius: '12px',
@@ -69,7 +69,7 @@ export default async function SubscriptionExpiredPage() {
                             fontSize: '1.1rem',
                             textDecoration: 'none',
                             transition: 'background-color 0.2s',
-                            boxShadow: '0 4px 14px rgba(99, 102, 241, 0.3)'
+                            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
                         }}
                     >
                         <CreditCard size={20} />
@@ -88,7 +88,7 @@ export default async function SubscriptionExpiredPage() {
                     boxShadow: '0 4px 20px rgba(0,0,0,0.05)'
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center', marginBottom: '20px' }}>
-                        <Sparkles size={24} color="#6366F1" />
+                        <Sparkles size={24} color="var(--primary)" />
                         <h3 style={{ fontWeight: '700', fontSize: '1.2rem', color: '#1F2937' }}>
                             {t('systemPages.subscriptionBenefits')}
                         </h3>

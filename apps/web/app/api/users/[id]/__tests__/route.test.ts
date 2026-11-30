@@ -60,6 +60,18 @@ describe('GET /api/users/[id]', () => {
         expect(trackProfileApiView).not.toHaveBeenCalled();
     });
 
+    it('hides the professional data of someone who is now a customer', async () => {
+        prismaMock.user.findUnique.mockResolvedValue({ ...user, role: 'CUSTOMER' } as never);
+        const { user: body } = await (await get()).json();
+
+        expect(body).toMatchObject({
+            id: 'p1', fullName: 'Ali', role: 'CUSTOMER', bio: null, skills: null, city: null, categories: [],
+            isVerified: false, completedCount: 0, reviewCount: 0, reviews: [], portfolio: [], tier: null,
+        });
+        expect(prismaMock.review.findMany).not.toHaveBeenCalled();
+        expect(prismaMock.portfolioProject.findMany).not.toHaveBeenCalled();
+    });
+
     it('ratingBreakdown fills missing stars with 0', async () => {
         const { user: body } = await (await get()).json();
         expect(body.ratingBreakdown).toEqual({ 1: 0, 2: 1, 3: 0, 4: 0, 5: 2 });

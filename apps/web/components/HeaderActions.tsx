@@ -11,7 +11,7 @@ export default function HeaderActions({ userRole }: { userRole?: string | null }
         return (
             <>
                 <Link href="/create-task" style={{
-                    backgroundColor: '#6366F1',
+                    backgroundColor: 'var(--primary)',
                     color: 'white',
                     padding: '8px 20px',
                     borderRadius: '8px',
@@ -68,7 +68,7 @@ export default function HeaderActions({ userRole }: { userRole?: string | null }
                     {t('header.templates')}
                 </Link>
                 <Link href="/customer/create-task" style={{
-                    backgroundColor: '#6366F1',
+                    backgroundColor: 'var(--primary)',
                     color: 'white',
                     padding: '8px 20px',
                     borderRadius: '8px',

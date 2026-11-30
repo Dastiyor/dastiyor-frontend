@@ -179,8 +179,8 @@ export default async function ProviderProfilePage({ params }: Props) {
                                             <span
                                                 key={i}
                                                 style={{
-                                                    backgroundColor: '#EEF2FF',
-                                                    color: '#6366F1',
+                                                    backgroundColor: '#EFF6FF',
+                                                    color: 'var(--primary)',
                                                     padding: '6px 14px',
                                                     borderRadius: '20px',
                                                     fontSize: '0.9rem',
@@ -215,8 +215,8 @@ export default async function ProviderProfilePage({ params }: Props) {
                         icon={<TrendingUp size={24} />}
                         value={`${successRate}%`}
                         label={t('reviews_page.successRate')}
-                        color="#6366F1"
-                        bgColor="#EEF2FF"
+                        color="var(--primary)"
+                        bgColor="#EFF6FF"
                     />
                     <StatCard
                         icon={<MessageSquare size={24} />}

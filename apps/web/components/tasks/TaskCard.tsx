@@ -171,8 +171,8 @@ export default function TaskCard({ task, signedIn = true }: { task: Task; signed
                         <span style={{
                             padding: '4px 10px',
                             borderRadius: '6px',
-                            backgroundColor: '#E0F2FE',
-                            color: '#0369A1',
+                            backgroundColor: '#EFF6FF',
+                            color: '#1D4ED8',
                             fontSize: '0.75rem',
                             fontWeight: '600',
                         }}>

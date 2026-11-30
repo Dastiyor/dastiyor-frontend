@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { SourcingRequest } from '@dastiyor/types';
 import { useTranslation } from '@/lib/i18n';
 import { useHydrated } from '@/lib/useHydrated';
+import DatePicker from '@/components/ui/DatePicker';
 
 const field: React.CSSProperties = { display: 'grid', gap: '6px', minWidth: 0 };
 const input: React.CSSProperties = { width: '100%', padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--border)', fontSize: '1rem', background: 'white' };
@@ -22,6 +23,7 @@ export default function SourcingForm({ categories, cities }: { categories: strin
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [sent, setSent] = useState(false);
+    const [deadline, setDeadline] = useState('');
 
     useEffect(() => {
         fetch('/api/sourcing').then(r => r.json()).then(d => setRequests(d.requests ?? [])).catch(() => {});
@@ -53,6 +55,7 @@ export default function SourcingForm({ categories, cities }: { categories: strin
             setRequests(list => [{ ...data.request, proposed: [] }, ...list]);
             setSent(true);
             formRef.current?.reset();
+            setDeadline('');
         } catch {
             setError(t('sourcing.failed'));
         } finally {
@@ -94,8 +97,9 @@ export default function SourcingForm({ categories, cities }: { categories: strin
                         <input id="sr-budget" name="budget" maxLength={100} placeholder={t('sourcing.budgetPlaceholder')} style={input} />
                     </div>
                     <div style={field}>
-                        <label htmlFor="sr-deadline" style={label}>{t('sourcing.deadline')}</label>
-                        <input id="sr-deadline" name="deadline" type="date" style={input} />
+                        <label id="sr-deadline-label" htmlFor="sr-deadline" style={label}>{t('sourcing.deadline')}</label>
+                        <DatePicker id="sr-deadline" labelId="sr-deadline-label" name="deadline" value={deadline} onChange={setDeadline}
+                            style={{ '--picker-radius': '10px', '--picker-border': 'var(--border)' } as React.CSSProperties} />
                     </div>
                 </div>
 

@@ -31,9 +31,9 @@ export default function HeaderNav({ userRole }: { userRole?: string | null }) {
             {!userRole && (
                 <Link href="/register?type=provider" style={{
                     fontWeight: '600',
-                    color: '#4F46E5',
+                    color: 'var(--primary)',
                     fontSize: '0.9rem',
-                    borderBottom: '2px solid #4F46E5',
+                    borderBottom: '2px solid var(--primary)',
                     paddingBottom: '2px',
                     textDecoration: 'none',
                     whiteSpace: 'nowrap'

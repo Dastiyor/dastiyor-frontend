@@ -115,7 +115,7 @@ function ToastItem({ toast }: { toast: Toast }) {
             case 'warning':
                 return { ...baseStyles, borderColor: '#F59E0B', backgroundColor: '#FFFBEB' };
             default:
-                return { ...baseStyles, borderColor: '#3B82F6', backgroundColor: '#EFF6FF' };
+                return { ...baseStyles, borderColor: '#2563EB', backgroundColor: '#EFF6FF' };
         }
     };
 
@@ -129,7 +129,7 @@ function ToastItem({ toast }: { toast: Toast }) {
             case 'warning':
                 return <AlertTriangle size={iconSize} color="#F59E0B" />;
             default:
-                return <Info size={iconSize} color="#3B82F6" />;
+                return <Info size={iconSize} color="#2563EB" />;
         }
     };
 

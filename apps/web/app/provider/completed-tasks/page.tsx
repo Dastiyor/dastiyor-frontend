@@ -57,7 +57,7 @@ export default async function CompletedTasksPage() {
     };
 
     const { t } = await getServerTranslation();
-    const accentColor = '#0D9488';
+    const accentColor = 'var(--primary)';
 
     return (
         <>
@@ -207,7 +207,7 @@ export default async function CompletedTasksPage() {
                                     </Link>
                                     {task.review && (
                                         <Link
-                                            href={`/reviews/${task.id}`}
+                                            href={`/reviews/${user.id}`}
                                             style={{
                                                 padding: '8px 14px',
                                                 backgroundColor: '#F59E0B',

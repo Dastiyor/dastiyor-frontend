@@ -88,6 +88,7 @@ export default function SwitchRoleScreen() {
               {preview.openTasks > 0 && (
                 <Text style={styles.warning}>{s.openTasks.replace('{count}', String(preview.openTasks))}</Text>
               )}
+              {!toProvider && <Text style={styles.warning}>{s.hiddenProfile}</Text>}
               {preview.pendingResponses > 0 && (
                 <Text style={styles.warning}>{s.pendingResponses.replace('{count}', String(preview.pendingResponses))}</Text>
               )}

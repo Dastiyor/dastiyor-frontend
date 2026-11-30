@@ -28,7 +28,7 @@ export default async function UserReviewsPage({ params }: Props) {
         }
     });
 
-    if (!user) {
+    if (!user || user.role !== 'PROVIDER') {
         notFound();
     }
 
@@ -36,7 +36,7 @@ export default async function UserReviewsPage({ params }: Props) {
 
     // Get reviews
     const reviews = await prisma.review.findMany({
-        where: { reviewedId: id },
+        where: { reviewedId: id, hidden: false },
         orderBy: { createdAt: 'desc' },
         include: {
             reviewer: {

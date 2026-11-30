@@ -122,7 +122,7 @@ export default async function TaskFeedPage({
                             <p style={{ color: '#64748B', fontSize: '0.9rem' }}>
                                 {t('provider.tryFilters')}
                             </p>
-                            <Link href="/provider/task-feed" style={{ display: 'inline-block', marginTop: '16px', color: '#3B82F6', fontWeight: '600' }}>
+                            <Link href="/provider/task-feed" style={{ display: 'inline-block', marginTop: '16px', color: 'var(--primary)', fontWeight: '600' }}>
                                 {t('filters.reset')}
                             </Link>
                         </div>
@@ -167,8 +167,8 @@ export default async function TaskFeedPage({
                                             <span style={{
                                                 padding: '4px 10px',
                                                 borderRadius: '6px',
-                                                backgroundColor: '#E0F2FE',
-                                                color: '#0369A1',
+                                                backgroundColor: '#EFF6FF',
+                                                color: '#1D4ED8',
                                                 fontSize: '0.75rem',
                                                 fontWeight: '600'
                                             }}>
@@ -218,7 +218,7 @@ export default async function TaskFeedPage({
                                         href={`/provider/tasks/${task.id}`}
                                         style={{
                                             padding: '12px 24px',
-                                            backgroundColor: '#3B82F6',
+                                            backgroundColor: 'var(--primary)',
                                             color: 'white',
                                             borderRadius: '8px',
                                             textDecoration: 'none',
@@ -240,7 +240,7 @@ export default async function TaskFeedPage({
                 <div style={{ position: 'sticky', top: '20px' }}>
                     <form style={{ backgroundColor: 'white', padding: '24px', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
-                            <Filter size={20} color="#3B82F6" />
+                            <Filter size={20} color="var(--primary)" />
                             <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: '#1E293B', margin: 0 }}>{t('filters.title')}</h3>
                         </div>
 
@@ -344,7 +344,7 @@ export default async function TaskFeedPage({
                                 type="submit"
                                 style={{
                                     flex: 1,
-                                    backgroundColor: '#3B82F6',
+                                    backgroundColor: 'var(--primary)',
                                     color: 'white',
                                     padding: '12px',
                                     borderRadius: '8px',

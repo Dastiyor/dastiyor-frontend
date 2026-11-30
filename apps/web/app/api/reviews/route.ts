@@ -19,6 +19,15 @@ export async function GET(request: Request) {
         const limit = Math.min(50, Math.max(1, parseInt(searchParams.get('limit') || '20', 10) || 20));
 
         // Fetch page of reviews + aggregate stats in parallel — aggregate covers ALL reviews, not just this page
+        // Reviews are hidden while their owner is a customer (see getPublicProfile).
+        const owner = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+        if (owner?.role === 'CUSTOMER') {
+            return NextResponse.json({
+                reviews: [],
+                pagination: { page, limit, total: 0, totalPages: 0 },
+                stats: { totalReviews: 0, averageRating: 0, breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
+            });
+        }
         const reviewFilter = { reviewedId: userId, hidden: false };
         const [reviews, stats, breakdown5, breakdown4, breakdown3, breakdown2, breakdown1] = await Promise.all([
             prisma.review.findMany({

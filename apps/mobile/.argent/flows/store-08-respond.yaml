@@ -16,4 +16,9 @@ steps:
   - echo: The empty space beside the first field label; a tap there closes the keyboard so the whole form shows.
   - tap: { x: 0.85, y: 0.172 }
   - wait: 800
+  - when: { platform: android }
+    steps:
+      - tool: button
+        args: { button: back }
+      - wait: 6000
   - await: { idle: true }

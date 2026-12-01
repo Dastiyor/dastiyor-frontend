@@ -4,11 +4,12 @@ steps:
   - echo: Switch the app to Tajik on the Profile tab.
   - tool: open-url
     args: { url: 'dastiyor://profile' }
-  - await: { visible: { text: English } }
+  - await: { idle: true }
+  - scroll-to: { target: { text: English } }
   - tap: { text: Тоҷикӣ }
   - await: { visible: { text: Профил } }
   - echo: The signed-in customer's open task with three offers (ids fixed in goldie/demo/seed.mjs).
   - tool: open-url
     args: { url: 'dastiyor://task/demo-task-faucet' }
-  - await: { visible: { text: Бахтиёр Одинаев } }
+  - await: { visible: { text: Далер Шарипов } }
   - await: { idle: true }

@@ -4,9 +4,11 @@ steps:
   - echo: Switch the app to Tajik on the Profile tab.
   - tool: open-url
     args: { url: 'dastiyor://profile' }
-  - await: { visible: { text: English } }
+  - await: { idle: true }
+  - scroll-to: { target: { text: English } }
   - tap: { text: Тоҷикӣ }
   - await: { visible: { text: Профил } }
-  - tap: { text: 'Посухҳо, tab' }
+  - tool: open-url
+    args: { url: 'dastiyor://my' }
   - await: { visible: { text: Установить четыре розетки } }
   - await: { idle: true }

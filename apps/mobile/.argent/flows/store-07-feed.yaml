@@ -2,6 +2,7 @@ steps:
   - launch: { ios: com.dastiyor.ios, android: com.dastiyor.app }
   - run: store-signin-provider
   - echo: The provider's task search.
-  - tap: { text: 'Задания, tab' }
+  - tool: open-url
+    args: { url: 'dastiyor://tasks' }
   - await: { visible: { text: Доставить холодильник } }
   - await: { idle: true }

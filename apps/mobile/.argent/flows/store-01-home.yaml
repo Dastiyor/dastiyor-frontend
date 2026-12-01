@@ -1,6 +1,7 @@
 steps:
   - launch: { ios: com.dastiyor.ios, android: com.dastiyor.app }
   - run: store-signin
-  - tap: { text: 'Главная, tab' }
+  - tool: open-url
+    args: { url: 'dastiyor:///' }
   - await: { visible: { text: Рекомендуемые задания } }
   - await: { idle: true }

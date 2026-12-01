@@ -11,9 +11,16 @@ steps:
   - echo: The Profile tab names the three languages the same way in every language, so it is the one screen reachable whatever the last run left selected.
   - tool: open-url
     args: { url: 'dastiyor://profile' }
-  - await: { visible: { text: English } }
+  - await: { idle: true }
+  - echo: A specialist's profile is longer, so the languages can start below the fold; scroll back up afterwards, where the name is.
+  - scroll-to: { target: { text: English } }
   - tap: { text: Русский }
   - await: { visible: { text: Язык } }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.95, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.95, durationMs: 200 }
+  - await: { idle: true }
   - echo: A customer session left by the customer scenes is signed out first.
   - when: { visible: { text: Фарход Рахимов } }
     steps:
@@ -23,15 +30,26 @@ steps:
       - echo: Sign in as the demo provider from goldie/demo/seed.mjs. The account exists only in the local demo database.
       - tool: open-url
         args: { url: 'dastiyor://login' }
-      - await: { visible: { text: Войдите в аккаунт } }
+      - await: { visible: { text: Войти по паролю } }
       - echo: Let the sheet finish sliding in; a tap during the animation does not focus the field.
       - await: { idle: true }
       - wait: 800
+      - echo: The screen opens on sign-in by SMS code; the demo accounts use a password.
+      - tap: { text: Войти по паролю }
+      - await: { visible: { text: Войдите в аккаунт } }
+      - await: { idle: true }
+      - wait: 600
       - echo: Each input is found as the element carrying the placeholder that follows its label; the screen shifts when the keyboard opens, so positions do not hold.
       - tap: { text: Email или телефон, after: { text: Email или телефон } }
       - tool: keyboard
         args: { text: 'daler@example.com' }
-      - tap: { text: Пароль, after: { text: { matches: '^Пароль$' } } }
+      - when: { platform: ios }
+        steps:
+          - tap: { text: Пароль, after: { text: { matches: '^Пароль$' } } }
+      - echo: Android hides a password field's placeholder, so it is found by the tree's own name for it.
+      - when: { platform: android }
+        steps:
+          - tap: { text: '[password]' }
       - tool: keyboard
         args: { text: 'Demo-Passw0rd!' }
       - echo: The keyboard covers the button; scroll-to brings it into view first.

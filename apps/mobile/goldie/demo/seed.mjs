@@ -81,17 +81,17 @@ const rustam = await user('rustam', 'Рустам Сафаров', 'CUSTOMER');
 
 const daler = await user('provider', 'Далер Шарипов', 'PROVIDER', {
     email: 'daler@example.com',
-    isVerified: true,
+    isVerified: false,
     skills: 'Сантехника, Электрика, Мелкий ремонт',
     bio: 'Мастер с опытом 9 лет. Сантехника и электрика под ключ: от замены смесителя до разводки по квартире. Работаю аккуратно, со своим инструментом, даю гарантию.',
     balance: 1840,
 });
 const zarina = await user('zarina', 'Зарина Мирзоева', 'PROVIDER', {
-    isVerified: true, skills: 'Уборка, Химчистка мебели',
+    isVerified: false, skills: 'Уборка, Химчистка мебели',
     bio: 'Генеральная и поддерживающая уборка квартир и офисов. Свои средства и оборудование.',
 });
 const bakhtiyor = await user('bakhtiyor', 'Бахтиёр Одинаев', 'PROVIDER', {
-    isVerified: true, skills: 'Ремонт, Сборка мебели, Плитка',
+    isVerified: false, skills: 'Ремонт, Сборка мебели, Плитка',
     bio: 'Ремонт квартир и сборка мебели. Бригада из трёх человек, 12 лет в деле.',
 });
 const suhrob = await user('suhrob', 'Сухроб Холов', 'PROVIDER', {

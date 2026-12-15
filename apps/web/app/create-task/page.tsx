@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { MapPin, Lightbulb } from 'lucide-react';
 import { toast } from '@/components/ui/Toast';
 import DatePicker from '@/components/ui/DatePicker';
@@ -9,6 +8,7 @@ import { toDay } from '@/lib/calendar';
 import { useTranslation } from '@/lib/i18n';
 import { CATEGORIES, CITIES } from '@/lib/config-fallback';
 import { looksLikeServiceAd } from '@/lib/service-ad';
+import BecomeProOffer from '@/components/services/BecomeProOffer';
 import { taskFieldErrors, TASK_DESCRIPTION_MAX, TASK_TITLE_MAX, type TaskField, type TaskFieldError } from '@/lib/task-rules';
 import { useHydrated } from '@/lib/useHydrated';
 import { AnalyticsEvent, track } from '@/lib/analytics';
@@ -504,23 +504,18 @@ export default function CreateTaskPage() {
                         </div>
 
                         {adWarning && (
-                            <div role="alert" style={{
-                                marginTop: '32px', padding: '20px', borderRadius: '12px',
-                                backgroundColor: '#FFF7ED', border: '1px solid #FED7AA', color: '#7C2D12',
-                            }}>
-                                <div style={{ fontWeight: 700, marginBottom: '6px' }}>{t('adWarning.title')}</div>
-                                <p style={{ margin: '0 0 16px', fontSize: '0.95rem', lineHeight: 1.5 }}>{t('adWarning.body')}</p>
-                                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                                    <Link href="/switch-role" className="btn btn-primary">{t('adWarning.becomeProvider')}</Link>
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline"
-                                        onClick={() => handleSubmit(formData, true)}
-                                    >
-                                        {t('adWarning.postAnyway')}
-                                    </button>
-                                </div>
-                            </div>
+                            <BecomeProOffer
+                                task={{ ...formData, amount: formData.budget === 'fixed' ? formData.amount : '' }}
+                                onDecline={() => handleSubmit(formData, true)}
+                                onSignIn={signInToContinue}
+                                onDone={() => {
+                                    // The task is not published: it became a service draft.
+                                    localStorage.removeItem(DRAFT_KEY);
+                                    // Full load: the header and layouts read the role from the new cookie.
+                                    window.location.href = '/provider/services';
+                                }}
+                                onClose={() => setAdWarning(false)}
+                            />
                         )}
 
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '16px', marginTop: '40px', alignItems: 'center' }}>

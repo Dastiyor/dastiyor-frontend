@@ -144,7 +144,7 @@ export default function TabLayout() {
         name="professionals"
         options={{
           title: t.tabs.professionals,
-          tabBarIcon: TabIcon('people'),
+          tabBarIcon: TabIcon('briefcase'),
         }}
       />
       <Tabs.Screen

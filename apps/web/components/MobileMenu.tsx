@@ -80,6 +80,9 @@ export default function MobileMenu({ user }: { user: UserInfo }) {
                 <Link href="/tasks" onClick={close} style={{ padding: '14px 16px', borderRadius: '10px', fontWeight: '600', fontSize: '1rem', color: '#374151', textDecoration: 'none', backgroundColor: '#F9FAFB' }}>
                     {t('header.findTasks')}
                 </Link>
+                <Link href="/professionals" onClick={close} style={{ padding: '14px 16px', borderRadius: '10px', fontWeight: '600', fontSize: '1rem', color: '#374151', textDecoration: 'none', backgroundColor: '#F9FAFB' }}>
+                    {t('header.services')}
+                </Link>
                 {!user && (
                     <Link href="/register?type=provider" onClick={close} style={{ padding: '14px 16px', borderRadius: '10px', fontWeight: '600', fontSize: '1rem', color: 'var(--primary)', textDecoration: 'none', backgroundColor: '#EFF6FF' }}>
                         {t('header.becomeProvider')}

@@ -7,6 +7,7 @@ import {
   Platform,
   ActivityIndicator,
   Linking,
+  Keyboard,
 } from 'react-native';
 import { Text } from '@/components/AppText';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -28,6 +29,7 @@ import { track, AnalyticsEvent } from '@/lib/analytics';
 import { useConfig } from '@/lib/useConfig';
 import { Alert } from '@/lib/dialog';
 import { ChipGroup } from '@/components/ChipGroup';
+import { BecomeProSheet } from '@/components/BecomeProSheet';
 import { GradientButton, Input, PressScale, useChipStyle } from '@/components/Premium';
 import { taskFieldErrors, TASK_DESCRIPTION_MAX, TASK_TITLE_MAX, type TaskField, type TaskFieldError } from '@/lib/task-rules';
 
@@ -77,6 +79,8 @@ export default function CreateTaskScreen() {
   const [urgency, setUrgency] = useState('normal');
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
+  // The task reads like a provider's ad: the sheet offering to list it as a service.
+  const [adOffer, setAdOffer] = useState(false);
   // A field's error shows under it once the customer has left it, or after a
   // publish attempt, and then follows every keystroke. No pop-ups.
   const [touched, setTouched] = useState<Partial<Record<TaskField, boolean>>>({});
@@ -130,6 +134,12 @@ export default function CreateTaskScreen() {
   }, [draftLoaded, title, description, category, city, budgetType, amount, urgency, address]);
   useEffect(() => persist, []);
 
+  async function signInToContinue() {
+    await saveTaskDraft(draft);
+    returnToTaskAfterSignIn();
+    replaceFromModal('/(auth)/register');
+  }
+
   async function handleCreate(adConfirmed = false) {
     const order: TaskField[] = ['title', 'description', 'category', 'city', 'amount'];
     const firstBad = order.find((f) => errors[f]);
@@ -143,21 +153,16 @@ export default function CreateTaskScreen() {
       return;
     }
     if (!adConfirmed && looksLikeServiceAd(title, description)) {
-      // Warn, never block: "post anyway" goes on with the same form.
-      Alert.alert(t.adWarning.title, t.adWarning.body, [
-        { text: t.common.cancel, style: 'cancel' },
-        { text: t.adWarning.becomeProvider, onPress: () => router.push('/switch-role') },
-        { text: t.adWarning.postAnyway, onPress: () => { handleCreate(true); } },
-      ]);
+      // Offer it as a service; "I need a specialist" goes on with the same form.
+      Keyboard.dismiss();
+      setAdOffer(true);
       return;
     }
+    setAdOffer(false);
     // A guest fills in the form first and signs in to publish it. The draft brings
     // it back; they press Publish again themselves.
     if (!user) {
-      if (authLoading) return;
-      await saveTaskDraft(draft);
-      returnToTaskAfterSignIn();
-      replaceFromModal('/(auth)/register');
+      if (!authLoading) await signInToContinue();
       return;
     }
     setLoading(true);
@@ -276,6 +281,21 @@ export default function CreateTaskScreen() {
           {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>{ct.publish}</Text>}
         </GradientButton>
       </ScrollView>
+      {adOffer ? (
+        <BecomeProSheet
+          task={{ title, description, category, city, amount: budgetType === 'fixed' ? amount : '' }}
+          onDecline={() => { setAdOffer(false); handleCreate(true); }}
+          onSignIn={() => { setAdOffer(false); signInToContinue(); }}
+          onDone={(params) => {
+            // Not published: the task became a service draft.
+            published.current = true;
+            clearTaskDraft();
+            setAdOffer(false);
+            replaceFromModal({ pathname: '/service-form', params });
+          }}
+          onClose={() => setAdOffer(false)}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

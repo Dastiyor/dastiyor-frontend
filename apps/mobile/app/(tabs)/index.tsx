@@ -29,6 +29,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { CATEGORY_ICONS } from '@/lib/categoryIcons';
 import { NOTIF_POLL_MS } from '@/lib/constants';
 import { Input, useFocusGlow, PressScale, useChipStyle } from '@/components/Premium';
+import { NearbyServices } from '@/components/NearbyServices';
 
 const CARD_COLORS = ['#2563EB', '#1E293B', '#7C3AED', '#0F766E'];
 
@@ -137,8 +138,11 @@ export default function HomeScreen() {
     };
   }, [user, popupsEnabled]);
 
+  const [reload, setReload] = useState(0);
+
   async function onRefresh() {
     setRefreshing(true);
+    setReload((n) => n + 1);
     await loadData().catch(() => {});
     setRefreshing(false);
   }
@@ -236,6 +240,8 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
         </View>
+
+        <NearbyServices reload={reload} />
 
         {loading ? (
           <>

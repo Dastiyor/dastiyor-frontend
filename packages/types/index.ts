@@ -81,6 +81,56 @@ export interface PortfolioProject {
 /** Paid provider plans (FREE is the absence of one). See apps/web/lib/plans.ts. */
 export type SubscriptionTier = 'pro' | 'pro_plus' | 'business';
 
+export type ServiceStatus = 'ACTIVE' | 'HIDDEN' | 'BLOCKED';
+
+/** A provider's service listing, as anyone may see it. */
+export interface ServiceDetail {
+  id: string;
+  category: string;
+  /** "" when the category has none */
+  subcategory: string;
+  title: string;
+  /** TJS; null = price on request */
+  priceFrom: number | null;
+  description: string | null;
+  /** the first is the cover; empty = show the category icon */
+  images: string[];
+}
+
+/** The owner's view (GET /api/services/mine). */
+export interface MyService extends ServiceDetail {
+  status: ServiceStatus;
+}
+
+export interface MyServicesResponse {
+  services: MyService[];
+  used: number;
+  max: number;
+}
+
+/** One card on the Services board: a provider with the service that best fits the search. */
+export interface ServiceCard {
+  providerId: string;
+  providerName: string;
+  avatar: string | null;
+  city: string | null;
+  avgRating: number | null;
+  reviewCount: number;
+  completedCount: number;
+  tier: SubscriptionTier | null;
+  pinned: boolean;
+  /** null when the provider has no service to show: the card is their profile */
+  serviceId: string | null;
+  /** null only for a profile card of someone with no categories */
+  category: string | null;
+  /** The service title, or the start of the bio (possibly "") on a profile card */
+  title: string;
+  priceFrom: number | null;
+  image: string | null;
+  /** Other visible services of this provider */
+  moreCount: number;
+}
+
 export type ProfessionalSort = 'rating' | 'reviews' | 'completed' | 'newest';
 
 /** A provider in /api/professionals search results. */
@@ -165,6 +215,8 @@ export interface PublicProfile {
   reviews: PublicReview[];
   portfolio: PortfolioProject[];
   tier: SubscriptionTier | null;
+  /** Visible services, first published first. Added Dec 2026; older servers omit it. */
+  services?: ServiceDetail[];
 }
 
 export type SourcingStatus = 'NEW' | 'IN_PROGRESS' | 'PROPOSED' | 'CLOSED';

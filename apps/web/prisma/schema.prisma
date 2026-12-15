@@ -76,6 +76,9 @@ model User {
   // Provider portfolio
   portfolio PortfolioProject[]
 
+  // Provider service listings
+  services ProviderService[]
+
   // Company sourcing requests
   sourcingRequests SourcingRequest[]
 
@@ -101,6 +104,27 @@ model PortfolioProject {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, order])
+}
+
+// A service listing a provider publishes on their profile (lib/services.ts).
+model ProviderService {
+  id          String   @id @default(cuid())
+  category    String // canonical Russian category, one of the provider's
+  subcategory String   @default("") // "" = none. Not nullable: Postgres lets NULLs repeat in a unique index
+  title       String
+  priceFrom   Int? // TJS, whole somoni; null = price on request
+  description String?
+  images      String[] @default([]) // up to 4 image URLs, the first is the cover
+  status      String   @default("ACTIVE") // ACTIVE, HIDDEN (by owner), BLOCKED (by admin)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, category, subcategory])
+  @@index([status, category])
+  @@index([category, subcategory])
 }
 
 // Task Model

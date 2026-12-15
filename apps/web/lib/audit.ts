@@ -28,7 +28,10 @@ export type AuditAction =
     | 'DELETE_ACCOUNT'
     | 'SWITCH_ROLE'
     | 'TASK_LOOKS_LIKE_AD'
-    | 'UPLOAD_FILE';
+    | 'UPLOAD_FILE'
+    | 'CREATE_SERVICE'
+    | 'UPDATE_SERVICE'
+    | 'DELETE_SERVICE';
 
 interface AuditLogParams {
     action: AuditAction;

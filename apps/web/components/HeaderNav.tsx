@@ -28,6 +28,16 @@ export default function HeaderNav({ userRole }: { userRole?: string | null }) {
             }}>
                 {t('header.findTasks')}
             </Link>
+            <Link href="/professionals" style={{
+                fontWeight: '500',
+                color: '#374151',
+                fontSize: '0.9rem',
+                transition: 'color 0.2s',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap'
+            }}>
+                {t('header.services')}
+            </Link>
             {!userRole && (
                 <Link href="/register?type=provider" style={{
                     fontWeight: '600',

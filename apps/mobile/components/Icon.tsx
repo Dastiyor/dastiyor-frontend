@@ -96,6 +96,7 @@ const ICONS = {
   'arrow-forward': [ArrowRight, 'Linear'],
   'arrow-up': [ArrowUp, 'Linear'],
   'bicycle-outline': [TruckFast, 'Linear'],
+  'briefcase': [Briefcase, 'Bulk'],
   'briefcase-outline': [Briefcase, 'Linear'],
   'bug': [Danger, 'Bulk'],
   'calendar-outline': [Calendar, 'Linear'],

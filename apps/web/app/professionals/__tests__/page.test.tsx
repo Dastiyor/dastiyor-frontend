@@ -1,16 +1,23 @@
 import { render, screen } from '@testing-library/react';
-import ProfessionalsPage from '../page';
-import { searchProfessionals } from '@/lib/professionals';
+import ServiceBoardPage from '../page';
+import { searchServiceBoard } from '@/lib/service-board';
+import { prisma } from '@/lib/prisma';
+import { verifyJWT } from '@/lib/auth';
 
-jest.mock('@/lib/professionals', () => ({
-    ...jest.requireActual('@/lib/professionals'),
-    searchProfessionals: jest.fn(),
+jest.mock('@/lib/service-board', () => ({
+    DEFAULT_CITY: 'Душанбе',
+    parseBoardParams: (p: URLSearchParams) => ({ q: p.get('q') ?? undefined, category: p.get('category') ?? undefined, page: Number(p.get('page') ?? 1), sort: 'rating' }),
+    searchServiceBoard: jest.fn(),
 }));
 jest.mock('@/lib/categories', () => ({ getCategories: jest.fn(async () => ['Ремонт']) }));
-jest.mock('../Filters', () => ({ __esModule: true, default: () => <div data-testid="filters" /> }));
+jest.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: jest.fn() } } }));
+jest.mock('@/lib/auth', () => ({ verifyJWT: jest.fn() }));
+let token: { value: string } | undefined;
+jest.mock('next/headers', () => ({ cookies: async () => ({ get: () => token }) }));
+jest.mock('../Filters', () => ({ __esModule: true, default: ({ city }: { city: string }) => <div data-testid="filters">{city}</div> }));
 jest.mock('next/link', () => ({ __esModule: true, default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a> }));
 jest.mock('@/lib/i18n/server', () => {
-    const TJ: Record<string, string> = { 'Ремонт': 'Таъмир', 'Худжанд': 'Хуҷанд' };
+    const TJ: Record<string, string> = { 'Ремонт': 'Таъмир' };
     return {
         getServerTranslation: async () => ({
             t: (k: string, p?: Record<string, string | number>) => (p ? `${k}:${Object.values(p).join(',')}` : k),
@@ -21,61 +28,74 @@ jest.mock('@/lib/i18n/server', () => {
 });
 
 const card = {
-    id: 'p1', fullName: 'Ali Karimov', avatar: null, city: 'Худжанд', categories: ['Ремонт'], experienceYears: 5,
-    isVerified: true, avgRating: 4.5, reviewCount: 3, completedCount: 9, tier: null,
+    providerId: 'p1', providerName: 'Ali Karimov', avatar: null, city: 'Душанбе', avgRating: 4.5, reviewCount: 3, completedCount: 9,
+    tier: null, pinned: false, serviceId: 's1', category: 'Ремонт', title: 'Ремонт квартир', priceFrom: 100, image: null, moreCount: 2,
 };
-const search = searchProfessionals as jest.Mock;
+const search = searchServiceBoard as jest.Mock;
 const renderPage = async (sp: Record<string, string> = {}) =>
-    render(await ProfessionalsPage({ searchParams: Promise.resolve(sp) }));
+    render(await ServiceBoardPage({ searchParams: Promise.resolve(sp) }));
 
 describe('/professionals page', () => {
-    beforeEach(() => search.mockResolvedValue({ items: [card], total: 41, page: 1, limit: 20 }));
-
-    it('card links to /provider/id', async () => {
-        await renderPage();
-        expect(screen.getByRole('link', { name: /Ali Karimov/ })).toHaveAttribute('href', '/provider/p1');
+    beforeEach(() => {
+        token = undefined;
+        search.mockResolvedValue({ items: [card], total: 41, page: 1, limit: 20 });
     });
 
-    it('shows the card facts with translated city and categories', async () => {
+    it('shows one card per provider, linking to the service', async () => {
         await renderPage();
-        expect(screen.getByText('Хуҷанд')).toBeInTheDocument();
-        expect(screen.getByText('Таъмир')).toBeInTheDocument();
-        expect(screen.getByText('4.5')).toBeInTheDocument();
-        expect(screen.queryByText('Душанбе')).not.toBeInTheDocument();
-    });
-
-    it('shows total', async () => {
-        await renderPage();
+        expect(screen.getByRole('link', { name: /Ali Karimov/ })).toHaveAttribute('href', '/provider/p1?service=s1');
+        expect(screen.getByText('services.from 100 TJS')).toBeInTheDocument();
+        expect(screen.getByText('services.more:2')).toBeInTheDocument();
         expect(screen.getByText('professionals.found:41')).toBeInTheDocument();
     });
 
-    it('passes the parsed query to the search', async () => {
-        await renderPage({ category: 'Ремонт', sort: 'reviews', page: '2', limit: '999' });
-        expect(search).toHaveBeenCalledWith(expect.objectContaining({ category: 'Ремонт', sort: 'reviews', page: 2, limit: 20 }));
+    it('shows a new provider\'s profile card without a price', async () => {
+        search.mockResolvedValue({ items: [{ ...card, serviceId: null, title: '', priceFrom: null, reviewCount: 0, avgRating: null, moreCount: 0 }], total: 1, page: 1, limit: 20 });
+        await renderPage();
+        expect(screen.getByRole('link', { name: /Ali Karimov/ })).toHaveAttribute('href', '/provider/p1');
+        expect(screen.getByRole('heading', { name: 'Таъмир' })).toBeInTheDocument();
+        expect(screen.getByText('services.newPro')).toBeInTheDocument();
+        expect(screen.queryByText(/services\.from|services\.onRequest/)).not.toBeInTheDocument();
     });
 
-    it('paginates with the filters kept', async () => {
+    it('starts in Dushanbe for a guest and in their own city for a signed-in person', async () => {
+        await renderPage();
+        expect(screen.getByTestId('filters')).toHaveTextContent('Душанбе');
+        expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ city: 'Душанбе' }));
+
+        token = { value: 't' };
+        (verifyJWT as jest.Mock).mockResolvedValue({ id: 'u1' });
+        (prisma.user.findUnique as jest.Mock).mockResolvedValue({ city: 'Худжанд' });
+        await renderPage();
+        expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ city: 'Худжанд' }));
+    });
+
+    it('searches every city on city=all', async () => {
+        await renderPage({ city: 'all' });
+        expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ city: undefined }));
+    });
+
+    it('offers categories as links and paginates with the filters kept', async () => {
         search.mockResolvedValue({ items: [card], total: 41, page: 2, limit: 20 });
         await renderPage({ category: 'Ремонт', page: '2' });
-        expect(screen.getByRole('link', { name: 'professionals.prev' })).toHaveAttribute('href', `/professionals?category=${encodeURIComponent('Ремонт')}`);
-        expect(screen.getByRole('link', { name: 'professionals.next' })).toHaveAttribute('href', `/professionals?category=${encodeURIComponent('Ремонт')}&page=3`);
+        const encoded = encodeURIComponent('Ремонт');
+        expect(screen.getByRole('link', { name: 'Таъмир' })).toHaveAttribute('href', `/professionals?category=${encoded}`);
+        expect(screen.getByRole('link', { name: 'Таъмир' })).toHaveAttribute('aria-current', 'true');
+        expect(screen.getByRole('link', { name: 'professionals.allCategories' })).toHaveAttribute('href', '/professionals');
+        expect(screen.getByRole('link', { name: 'professionals.prev' })).toHaveAttribute('href', `/professionals?category=${encoded}`);
+        expect(screen.getByRole('link', { name: 'professionals.next' })).toHaveAttribute('href', `/professionals?category=${encoded}&page=3`);
     });
 
-    it('has no next link on the last page', async () => {
-        search.mockResolvedValue({ items: [card], total: 41, page: 3, limit: 20 });
-        await renderPage({ page: '3' });
-        expect(screen.queryByRole('link', { name: 'professionals.next' })).not.toBeInTheDocument();
-    });
-
-    it('empty state when nothing matches', async () => {
+    it('offers all cities when nothing matches a filter', async () => {
         search.mockResolvedValue({ items: [], total: 0, page: 1, limit: 20 });
         await renderPage({ q: 'zzz' });
         expect(screen.getByText('professionals.noResults')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'professionals.allCities' })).toHaveAttribute('href', '/professionals?city=all');
     });
 
     it('invites providers to register when there are none at all', async () => {
         search.mockResolvedValue({ items: [], total: 0, page: 1, limit: 20 });
         await renderPage();
-        expect(screen.getByRole('link', { name: 'professionals.registerAsProvider' })).toHaveAttribute('href', '/register');
+        expect(screen.getByRole('link', { name: 'professionals.registerAsProvider' })).toHaveAttribute('href', '/register?type=provider');
     });
 });

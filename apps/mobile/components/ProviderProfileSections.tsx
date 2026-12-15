@@ -18,8 +18,10 @@ export interface ProviderSectionLabels {
 }
 
 /** Facts, rating breakdown and portfolio on the provider screen. Values are canonical; `tr` is display only. */
-export function ProviderProfileSections({ profile: p, labels: l, tr, locale }: {
+export function ProviderProfileSections({ profile: p, labels: l, tr, locale, parts = ['facts', 'portfolio', 'ratings'] }: {
   profile: Sections; labels: ProviderSectionLabels; tr: (v: string) => string; locale: Locale;
+  /** the provider screen puts portfolio and ratings on their own tabs */
+  parts?: ('facts' | 'portfolio' | 'ratings')[];
 }) {
   const { colors } = useTheme();
   const [open, setOpen] = useState<{ uri: string; label: string } | null>(null);
@@ -27,6 +29,7 @@ export function ProviderProfileSections({ profile: p, labels: l, tr, locale }: {
 
   return (
     <View>
+      {parts.includes('facts') && (
       <View style={styles.facts}>
         <TierBadge tier={p.tier} />
         {p.isVerified && (
@@ -48,8 +51,9 @@ export function ProviderProfileSections({ profile: p, labels: l, tr, locale }: {
           </View>
         )}
       </View>
+      )}
 
-      {p.categories.length > 0 && (
+      {parts.includes('facts') && p.categories.length > 0 && (
         <View style={styles.chips}>
           {p.categories.map((c) => (
             <View key={c} style={[styles.chip, { backgroundColor: colors.iconBg }]}>
@@ -59,7 +63,7 @@ export function ProviderProfileSections({ profile: p, labels: l, tr, locale }: {
         </View>
       )}
 
-      {p.portfolio.length > 0 && (
+      {parts.includes('portfolio') && p.portfolio.length > 0 && (
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>{l.portfolio}</Text>
           {p.portfolio.map((proj) => (
@@ -81,7 +85,7 @@ export function ProviderProfileSections({ profile: p, labels: l, tr, locale }: {
         </View>
       )}
 
-      {p.reviewCount > 0 && (
+      {parts.includes('ratings') && p.reviewCount > 0 && (
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>{l.ratingBreakdown}</Text>
           {([5, 4, 3, 2, 1] as const).map((star) => (

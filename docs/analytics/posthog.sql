@@ -31,6 +31,12 @@ CREATE OR REPLACE VIEW analytics.subscriptions AS
 CREATE OR REPLACE VIEW analytics.sourcing_requests AS
   SELECT id, category, city, headcount, status, "createdAt", "updatedAt" FROM public."SourcingRequest";
 
+-- Provider services (added with the Services board). No title or description:
+-- both are the provider's own text.
+CREATE OR REPLACE VIEW analytics.services AS
+  SELECT id, "userId", category, "priceFrom", status, "createdAt", "updatedAt" FROM public."ProviderService";
+GRANT SELECT ON analytics.services TO posthog_ro;
+
 -- Pick a long random password and keep it in the team password manager, not here.
 -- CREATE ROLE posthog_ro LOGIN PASSWORD '<random>';
 GRANT USAGE ON SCHEMA analytics TO posthog_ro;
@@ -103,3 +109,11 @@ GROUP BY plan;
 SELECT status, count() AS requests
 FROM postgres.dastiyor.sourcing_requests
 GROUP BY status;
+
+-- Services dashboard
+
+-- Services published per week, by category
+SELECT toStartOfWeek(created_at) AS week, category, count() AS services
+FROM postgres.dastiyor.services
+WHERE created_at >= now() - INTERVAL 180 DAY
+GROUP BY week, category ORDER BY week;

@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
     async redirects() {
         return [
             { source: '/categories', destination: '/tasks', permanent: false },
+            { source: '/services', destination: '/professionals', permanent: false },
         ];
     },
 };

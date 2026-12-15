@@ -260,6 +260,14 @@ export default function ProfileScreen() {
               onPress={() => router.push({ pathname: '/provider/[id]', params: { id: user.id, name: user.fullName } })}
             />
           ) : null}
+          {user.role === 'PROVIDER' ? (
+            <RowItem
+              icon="briefcase-outline"
+              iconColor="#2563EB"
+              label={t.services.mine}
+              onPress={() => router.push('/my-services')}
+            />
+          ) : null}
           {/* Analytics: every provider sees the screen; sections are gated by plan on the server. */}
           {user.role === 'PROVIDER' ? (
             <RowItem

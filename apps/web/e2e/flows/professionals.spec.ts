@@ -34,7 +34,7 @@ async function shown(page: import('@playwright/test').Page, tag: string) {
     return names.filter(n => n.includes(tag)).map(n => (n.includes('Сантехник') ? 'plumber' : 'cleaner'));
 }
 
-test('professionals can be found by text, category and city, and sorted', async ({ page }) => {
+test('professionals can be found by text, category and city, best rated first', async ({ page }) => {
     const tag = e2eTag();
     const plumber = await createUser('PROVIDER', { fullName: `Сантехник ${tag}` });
     const cleaner = await createUser('PROVIDER', { fullName: `Уборщица ${tag}` });
@@ -43,23 +43,18 @@ test('professionals can be found by text, category and city, and sorted', async 
     await review(plumber, [5]);
     await review(cleaner, [4, 4, 4]);
 
-    await open(page, '/professionals');
+    await open(page, '/professionals?city=all');
     await page.locator('#pro-q').fill(tag);
     await page.locator('#pro-q').press('Enter');
     await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(tag)}`));
-    // Default sort is by rating: 5.0 before 4.0.
     await expect.poll(() => shown(page, tag)).toEqual(['plumber', 'cleaner']);
 
-    await page.locator('#pro-sort').selectOption('reviews');
-    await expect(page).toHaveURL(/sort=reviews/);
-    await expect.poll(() => shown(page, tag)).toEqual(['cleaner', 'plumber']);
-
-    await page.locator('#pro-category').selectOption('Сантехника');
+    await page.getByRole('link', { name: 'Сантехника', exact: true }).click();
     await expect(page).toHaveURL(/category=/);
     await expect.poll(() => shown(page, tag)).toEqual(['plumber']);
 
     // Each filter change waits for the URL: the next one builds on the current query string.
-    await page.locator('#pro-category').selectOption('');
+    await page.getByRole('link', { name: 'Все категории' }).click();
     await expect(page).not.toHaveURL(/category=/);
     await page.locator('#pro-city').selectOption('Душанбе');
     await expect.poll(() => shown(page, tag)).toEqual(['cleaner']);
@@ -122,7 +117,7 @@ test('a provider builds a portfolio that shows on their public profile', async (
 
     // Visitors see both projects on the public profile.
     await page.context().clearCookies();
-    await open(page, `/provider/${provider.id}`);
+    await open(page, `/provider/${provider.id}?tab=portfolio`);
     await expect(page.getByText(`${tag} Кухня`)).toBeVisible();
     await expect(page.getByText(`${tag} Ванная`)).toBeVisible();
 

@@ -1,28 +1,10 @@
 'use client';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { LayoutGrid, Wrench, Monitor, SprayCan, Truck, Zap, Clock, Calendar, Camera, Palette, PartyPopper, Scale, Bot, Cpu, Laptop, Droplets, BookOpen, Sparkles, Briefcase, type LucideIcon } from 'lucide-react';
+import { LayoutGrid, Zap, Clock, Calendar } from 'lucide-react';
 import { useState, useCallback, useTransition } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { CATEGORIES, CITIES } from '@/lib/config-fallback';
-
-// Icons for the launch categories; one added in dastiyor-admin gets the generic icon.
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-    'Ремонт': Wrench,
-    'Уборка': SprayCan,
-    'Доставка': Truck,
-    'Сантехника': Droplets,
-    'Электрик': Zap,
-    'Обучение': BookOpen,
-    'Красота': Sparkles,
-    'IT и Веб': Monitor,
-    'Компьютерная помощь': Laptop,
-    'Ремонт техники': Cpu,
-    'Фото и видео': Camera,
-    'Дизайн': Palette,
-    'Мероприятия': PartyPopper,
-    'Юридические услуги': Scale,
-    'Виртуальный помощник': Bot,
-};
+import { categoryIcon } from '@/lib/category-icons';
 
 /**
  * Categories with open tasks first, most tasks on top, so a visitor does not
@@ -161,7 +143,7 @@ export default function TaskFilterSidebar({ categories = CATEGORIES, categoryCou
                     {[
                         { label: t('categories.allTasks'), value: '', icon: LayoutGrid },
                         ...sortByOpenTasks(categories, getCategoryCount).map(name => ({
-                            label: tr(name), value: name, icon: CATEGORY_ICONS[name] ?? Briefcase,
+                            label: tr(name), value: name, icon: categoryIcon(name).icon,
                         })),
                     ].map((cat) => {
                         const Icon = cat.icon;

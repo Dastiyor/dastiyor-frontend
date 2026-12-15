@@ -7,13 +7,17 @@ import { getServerTranslation } from '@/lib/i18n/server';
 import { getPublicProfile } from '@/lib/professionals';
 import TierBadge from '@/components/TierBadge';
 import { trackProfilePageView } from '@/lib/profile-views';
+import ProfileTabs, { pickTab } from '@/components/services/ProfileTabs';
+import ServiceList from '@/components/services/ServiceList';
 
 type Props = {
     params: Promise<{ id: string }>;
+    searchParams?: Promise<{ tab?: string; service?: string }>;
 };
 
-export default async function ProviderProfilePage({ params }: Props) {
+export default async function ProviderProfilePage({ params, searchParams }: Props) {
     const { id } = await params;
+    const { tab: asked, service: highlighted } = (await searchParams) ?? {};
 
     const user = await getPublicProfile(id, { reviewLimit: 100 });
     if (!user || user.role !== 'PROVIDER') {
@@ -28,6 +32,8 @@ export default async function ProviderProfilePage({ params }: Props) {
     const completedTasks = user.completedCount;
     const averageRating = user.avgRating;
     const reviews = user.reviews;
+    const services = user.services ?? [];
+    const tab = pickTab(asked, services.length);
 
     const skills = user.skills ? user.skills.split(',').map(s => s.trim()) : [];
     const { t, tr } = await getServerTranslation();
@@ -234,8 +240,11 @@ export default async function ProviderProfilePage({ params }: Props) {
                     />
                 </div>
 
-                {/* Portfolio */}
-                {user.portfolio.length > 0 && (
+                <ProfileTabs providerId={id} tab={tab} services={services.length} portfolio={user.portfolio.length} reviews={user.reviewCount} t={t} />
+
+                {tab === 'services' && <ServiceList services={services} highlighted={highlighted} t={t} tr={tr} />}
+
+                {tab === 'portfolio' && user.portfolio.length > 0 && (
                     <section aria-labelledby="portfolio-title" style={{ marginBottom: '32px' }}>
                         <h2 id="portfolio-title" className="heading-md" style={{ marginBottom: '24px' }}>
                             {t('reviews_page.portfolio')}
@@ -261,7 +270,7 @@ export default async function ProviderProfilePage({ params }: Props) {
                     </section>
                 )}
 
-                {/* Reviews Section */}
+                {tab === 'reviews' && (<>
                 <h2 className="heading-md" style={{ marginBottom: '24px' }}>
                     {t('reviews_page.reviewsTitle')} ({user.reviewCount})
                 </h2>
@@ -275,9 +284,12 @@ export default async function ProviderProfilePage({ params }: Props) {
                     }}
                 />
 
-                <div style={{ marginTop: '32px', textAlign: 'center' }}>
-                    <Link href="/tasks" className="btn btn-primary">
-                        {t('reviews_page.viewAvailableTasks')}
+                </>)}
+
+                <div style={{ marginTop: '32px', display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <Link href={`/messages?userId=${id}`} className="btn btn-outline">{t('services.message')}</Link>
+                    <Link href={user.categories[0] ? `/create-task?category=${encodeURIComponent(user.categories[0])}` : '/create-task'} className="btn btn-primary">
+                        {t('services.offerTask')}
                     </Link>
                 </div>
                 <style>{`

@@ -18,13 +18,14 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { formatDate, plural } from '@/lib/intl';
 import { Avatar } from '@/components/Avatar';
 import { ProviderProfileSections } from '@/components/ProviderProfileSections';
+import { ProviderServiceList } from '@/components/ProviderServiceList';
 import type { PublicProfile } from '@dastiyor/types';
 import { GradientButton } from '@/components/Premium';
 
 type ProviderProfile = PublicProfile;
 
 export default function ProviderProfileScreen() {
-  const { id, name, ...source } = useLocalSearchParams<{ id: string; name?: string; src?: string; taskId?: string; category?: string; city?: string }>();
+  const { id, name, service: openService, ...source } = useLocalSearchParams<{ id: string; name?: string; src?: string; taskId?: string; category?: string; city?: string; service?: string }>();
   const { user } = useAuth();
   const { t, tr, locale } = useLanguage();
   const { colors } = useTheme();
@@ -34,6 +35,7 @@ export default function ProviderProfileScreen() {
   const [profile, setProfile] = useState<ProviderProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<'services' | 'reviews' | 'portfolio' | null>(null);
 
   useEffect(() => { if (name) navigation.setOptions({ title: name }); }, [name]);
 
@@ -63,6 +65,17 @@ export default function ProviderProfileScreen() {
     </View>
   );
 
+  const sv = t.services;
+  // Older servers send no `services`. With none to show, the reviews come first.
+  const services = profile.services ?? [];
+  const tab = picked ?? (services.length > 0 ? 'services' : 'reviews');
+  const tabs = [
+    { key: 'services' as const, label: sv.tabServices, count: services.length },
+    { key: 'reviews' as const, label: sv.tabReviews, count: profile.reviewCount },
+    { key: 'portfolio' as const, label: sv.tabPortfolio, count: profile.portfolio.length },
+  ];
+  const offerCategory = services.find((x) => x.id === openService)?.category ?? services[0]?.category ?? profile.categories[0];
+
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.bg }]} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}>
       <View style={[styles.header, { backgroundColor: colors.surface }]}>
@@ -85,7 +98,7 @@ export default function ProviderProfileScreen() {
         </View>
       </View>
 
-      <ProviderProfileSections profile={profile} labels={pv} tr={tr} locale={locale} />
+      <ProviderProfileSections profile={profile} labels={pv} tr={tr} locale={locale} parts={['facts']} />
 
       {profile.bio ? (
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
@@ -116,7 +129,35 @@ export default function ProviderProfileScreen() {
         </GradientButton>
       ) : null}
 
-      <View style={styles.reviewsSection}>
+      {user?.role !== 'PROVIDER' && user?.id !== id ? (
+        <TouchableOpacity
+          style={[styles.offerBtn, { borderColor: colors.accent }]}
+          onPress={() => router.push({ pathname: '/create-task', params: offerCategory ? { category: offerCategory } : {} })}
+          accessibilityRole="button"
+        >
+          <Text style={[styles.offerBtnText, { color: colors.accent }]}>{sv.offerTask}</Text>
+        </TouchableOpacity>
+      ) : null}
+
+      <View style={styles.tabs}>
+        {tabs.map((x) => (
+          <TouchableOpacity
+            key={x.key}
+            style={[styles.tab, { borderColor: tab === x.key ? colors.accent : colors.border, backgroundColor: tab === x.key ? colors.accent : colors.surface }]}
+            onPress={() => setPicked(x.key)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: tab === x.key }}
+          >
+            <Text style={[styles.tabText, { color: tab === x.key ? '#fff' : colors.text }]}>{`${x.label} · ${x.count}`}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {tab === 'services' ? <ProviderServiceList services={services} openId={openService} /> : null}
+      {tab === 'portfolio' ? <ProviderProfileSections profile={profile} labels={pv} tr={tr} locale={locale} parts={['portfolio']} /> : null}
+      {tab === 'reviews' ? <ProviderProfileSections profile={profile} labels={pv} tr={tr} locale={locale} parts={['ratings']} /> : null}
+
+      {tab === 'reviews' ? <View style={styles.reviewsSection}>
         {profile.reviews.length > 0 ? (
           <>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{pv.reviewsTitle} ({profile.reviewCount})</Text>
@@ -135,12 +176,17 @@ export default function ProviderProfileScreen() {
         ) : (
           <View style={styles.noReviews}><Text style={[styles.noReviewsText, { color: colors.textTertiary }]}>{pv.noReviews}</Text></View>
         )}
-      </View>
+      </View> : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  offerBtn: { marginHorizontal: 16, marginBottom: 12, borderWidth: 2, borderRadius: 12, padding: 14, alignItems: 'center' },
+  offerBtnText: { fontSize: 15, fontWeight: '700' },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 16, marginBottom: 12 },
+  tab: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  tabText: { fontSize: 13, fontWeight: '700' },
   container: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: 60 },
   errorText: { fontSize: 15, marginBottom: 16, textAlign: 'center', paddingHorizontal: 24 },

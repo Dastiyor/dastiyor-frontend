@@ -8,6 +8,7 @@ import {
     FileText,
     User,
     BarChart3,
+    Briefcase,
 } from 'lucide-react';
 
 export default function ProviderSidebarNav() {
@@ -18,6 +19,7 @@ export default function ProviderSidebarNav() {
     const navItems = [
         { href: '/provider', label: t('provider.dashboard'), icon: LayoutDashboard, exact: true },
         { href: '/provider/my-responses', label: t('provider.myResponses'), icon: FileText },
+        { href: '/provider/services', label: t('services.mine'), icon: Briefcase },
         { href: '/provider/analytics', label: t('analytics.nav'), icon: BarChart3 },
         { href: '/provider/profile', label: t('provider.profile'), icon: User },
     ];

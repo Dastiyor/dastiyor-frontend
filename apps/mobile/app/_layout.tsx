@@ -112,6 +112,8 @@ function ThemedStack() {
       <Stack.Screen name="change-email" options={{ title: nav.changeEmail, ...back }} />
       <Stack.Screen name="edit-profile" options={{ title: nav.editProfile, ...back }} />
       <Stack.Screen name="portfolio" options={{ title: nav.portfolio, ...back }} />
+      <Stack.Screen name="my-services" options={{ title: nav.myServices, ...back }} />
+      <Stack.Screen name="service-form" options={{ title: nav.serviceForm, ...back }} />
       <Stack.Screen name="subscription" options={{ title: nav.subscription, ...back }} />
       <Stack.Screen name="analytics" options={{ title: t.analytics.title, ...back }} />
       {/* Forced (see the guard above) it has no way back. Keyed on the route

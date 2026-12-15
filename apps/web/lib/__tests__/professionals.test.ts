@@ -196,3 +196,36 @@ describe('getActiveTier', () => {
         expect(await getActiveTier('u1')).toBeNull();
     });
 });
+
+describe('searchProfessionals for the Services board', () => {
+    beforeEach(() => {
+        prismaMock.$queryRaw.mockReset();
+        prismaMock.$queryRaw.mockResolvedValueOnce([] as never).mockResolvedValueOnce([{ total: 0 }] as never);
+    });
+
+    it('leaves the directory query alone without the board option', async () => {
+        await searchProfessionals({ q: 'кран', city: 'Душанбе' });
+        expect(flat(rowsCall())).not.toContain('ProviderService');
+        expect(flat(rowsCall())).not.toContain('u.city IS NULL');
+    });
+
+    it('also searches service text and keeps providers with no city', async () => {
+        await searchProfessionals({ q: 'кран', city: 'Душанбе', board: {} });
+        expect(flat(rowsCall())).toContain('OR EXISTS (SELECT 1 FROM "ProviderService" ps');
+        expect(flat(rowsCall())).toContain('u.city IS NULL');
+        expect(flat(countCall())).toContain('ProviderService');
+    });
+
+    it('requires a service inside the category and price range', async () => {
+        await searchProfessionals({ category: 'Ремонт', board: { priceMin: 10, priceMax: 90 } });
+        const sql = flat(countCall());
+        expect(sql).toContain('ps.category = ?');
+        expect(sql).toContain('ps."priceFrom" >= ?');
+        expect(sql).toContain('ps."priceFrom" <= ?');
+    });
+
+    it('requires any visible service for the nearby row', async () => {
+        await searchProfessionals({ board: { requireService: true } });
+        expect(flat(countCall())).toContain(`ps.status = 'ACTIVE'`);
+    });
+});

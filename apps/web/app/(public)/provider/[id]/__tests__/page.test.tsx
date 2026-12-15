@@ -8,7 +8,7 @@ jest.mock('@/lib/professionals', () => ({ getPublicProfile: jest.fn() }));
 jest.mock('@/lib/profile-views', () => ({ trackProfilePageView: jest.fn() }));
 jest.mock('@/components/reviews/ReviewList', () => ({ __esModule: true, default: () => <div data-testid="reviews" /> }));
 jest.mock('next/navigation', () => ({ notFound: jest.fn(() => { throw new Error('NEXT_NOT_FOUND'); }) }));
-jest.mock('next/link', () => ({ __esModule: true, default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
+jest.mock('next/link', () => ({ __esModule: true, default: ({ children, href, scroll: _scroll, ...rest }: { children: React.ReactNode; href: string; scroll?: boolean }) => <a href={href} {...rest}>{children}</a> }));
 jest.mock('@/lib/i18n/server', () => {
     const TJ: Record<string, string> = { 'Ремонт': 'Таъмир', 'Худжанд': 'Хуҷанд' };
     return {
@@ -28,9 +28,9 @@ const profile = {
     tier: null,
 };
 
-const renderPage = async (overrides = {}) => {
+const renderPage = async (overrides = {}, query: { tab?: string; service?: string } = {}) => {
     (getPublicProfile as jest.Mock).mockResolvedValue({ ...profile, ...overrides });
-    render(await ProviderProfilePage({ params: Promise.resolve({ id: 'p1' }) }));
+    render(await ProviderProfilePage({ params: Promise.resolve({ id: 'p1' }), searchParams: Promise.resolve(query) }));
 };
 
 describe('Public provider profile', () => {
@@ -79,7 +79,7 @@ describe('Public provider profile', () => {
     });
 
     it('shows the portfolio with titles and photos', async () => {
-        await renderPage();
+        await renderPage({}, { tab: 'portfolio' });
         const section = screen.getByRole('region', { name: 'reviews_page.portfolio' });
         expect(within(section).getByText('Kitchen')).toBeInTheDocument();
         expect(within(section).getByRole('img', { name: 'Kitchen 1' })).toBeInTheDocument();
@@ -98,5 +98,35 @@ describe('Public provider profile', () => {
     it('shows the tier badge for a paid provider', async () => {
         await renderPage({ tier: 'business' });
         expect(screen.getByText('TOP')).toBeInTheDocument();
+    });
+
+    const service = { id: 's1', category: 'Ремонт', subcategory: '', title: 'Ремонт квартир', priceFrom: 100, description: 'Любые работы', images: ['https://x.public.blob.vercel-storage.com/s.jpg'] };
+
+    it('opens on services when there are any, with the one asked for open', async () => {
+        await renderPage({ services: [service, { ...service, id: 's2', title: 'Покраска', priceFrom: null, description: null, images: [] }] }, { service: 's1' });
+        expect(screen.getByRole('link', { name: 'services.tabServices · 2' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByText('Ремонт квартир').closest('details')).toHaveAttribute('open');
+        expect(screen.getByText('Покраска').closest('details')).not.toHaveAttribute('open');
+        expect(screen.getByText('services.from 100 TJS')).toBeInTheDocument();
+        expect(screen.getByText('services.onRequest')).toBeInTheDocument();
+        expect(screen.queryByTestId('reviews')).not.toBeInTheDocument();
+    });
+
+    it('opens on reviews when there are no services, and says so on the services tab', async () => {
+        await renderPage();
+        expect(screen.getByTestId('reviews')).toBeInTheDocument();
+        await renderPage({}, { tab: 'services' });
+        expect(screen.getByText('services.none')).toBeInTheDocument();
+    });
+
+    it('offers a message and a task in the provider\'s category', async () => {
+        await renderPage();
+        expect(screen.getByRole('link', { name: 'services.message' })).toHaveAttribute('href', '/messages?userId=p1');
+        expect(screen.getByRole('link', { name: 'services.offerTask' })).toHaveAttribute('href', `/create-task?category=${encodeURIComponent('Ремонт')}`);
+    });
+
+    it('offers a plain task to a provider with no categories', async () => {
+        await renderPage({ categories: [] }, { tab: 'reviews' });
+        expect(screen.getByRole('link', { name: 'services.offerTask' })).toHaveAttribute('href', '/create-task');
     });
 });

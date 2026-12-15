@@ -74,7 +74,11 @@ Cookie/Bearer JWT (jose HS256, 30 days — `SESSION_MAX_AGE`) signed in `lib/aut
 
 PostgreSQL on Supabase — no local DB. `POSTGRES_PRISMA_URL` (pooled, runtime) and `POSTGRES_URL_NON_POOLING` (direct, migrations). CUIDs for ids, string enums for role/status.
 
-17 models in `prisma/schema.prisma`. Beyond the obvious ones: `ActionLog` (audit trail, written via `lib/audit.ts`), `VerificationCode` (phone/email OTP), `DeviceToken` (Expo push) and `PushSubscription` (web push VAPID) — two separate delivery paths, `Report` (user reports), `Category`/`SystemSetting` (admin-configurable data with no admin UI to configure it).
+18 models in `prisma/schema.prisma`. Beyond the obvious ones: `ActionLog` (audit trail, written via `lib/audit.ts`), `VerificationCode` (phone/email OTP), `DeviceToken` (Expo push) and `PushSubscription` (web push VAPID) — two separate delivery paths, `Report` (user reports), `Category`/`SystemSetting` (admin-configurable data with no admin UI to configure it).
+
+### Services board
+
+A provider lists up to 5 services (`ProviderService`, `lib/services.ts`), only in the categories on their profile, one per category and subcategory (`subcategory` is `''` until a picker exists). No phone numbers, links or messenger names (`lib/contact-details.ts`, duplicated in the app). `/professionals` (also `/services`) and the app's Services tab show one card per provider, best rated first (`lib/service-board.ts`, `/api/services`, `/api/services/nearby`); providers with no city appear in every city. Admin Block/Unblock is in dastiyor-admin → Services; a blocked service cannot be edited or deleted by its owner. A task that reads like an ad (`lib/service-ad.ts`) offers to become a service (`lib/become-pro.ts` in both apps).
 
 ### App push, reminders and rating
 
@@ -221,9 +225,10 @@ From "Dastiyor website issues for development" (25 Nov 2026). State as of 27 Nov
 **Needs the user or the client**
 - Telegram or WhatsApp support handle; support is still an email link (4.12).
 - Human legal translation of Terms and Privacy; both are Russian only.
-- Native-speaker proofreading of the new Tajik: the website calendar (`calendar.*` in `tj.json`, names in `lib/calendar.ts`), `lib/i18n/pages/`, task templates, home page, `/mobile-app`, the Help and Safety payment and password answers, the app's `legal.consent*`, `changePassword.noPassword`, `switchRole.hiddenProfile`, `deleteAccount*` and `common.copy*` strings, `/sourcing`, the admin panel's `subscriptions.sales` strings, and the app's `draftReminder` strings, `apps/mobile/locales/tg.json`, and the store screenshot captions (`apps/mobile/goldie/tj/goldie.config.ts`).
+- Native-speaker proofreading of the new Tajik: the website calendar (`calendar.*` in `tj.json`, names in `lib/calendar.ts`), `lib/i18n/pages/`, task templates, home page, `/mobile-app`, the Help and Safety payment and password answers, the app's `legal.consent*`, `changePassword.noPassword`, `switchRole.hiddenProfile`, `deleteAccount*` and `common.copy*` strings, `/sourcing`, the admin panel's `subscriptions.sales` strings, and the app's `draftReminder` strings, `apps/mobile/locales/tg.json`, the Services board (`services`, `header.services` and `adWarning` in `tj.json`, `services` and `adWarning` in the app's `lib/i18n.ts`, `services` in the admin panel's `tg.json`), and the store screenshot captions (`apps/mobile/goldie/tj/goldie.config.ts`).
 - Confirm support is staffed daily 9:00–22:00, as the site says.
 - Cancel the ad-like task "Сантехник" in the admin panel if still open (it showed on the home page).
+- Services board release, in this order: review `20261214000000_provider_services` and push the website (that creates the table); then push dastiyor-admin (its Services page needs the table); only then publish the app update (its new screens call `/api/services*`). After the migration, run the `analytics.services` view from `docs/analytics/posthog.sql` in Supabase and add it as a PostHog sync source.
 - Resubmit `https://www.dastiyor.com/sitemap.xml` in Google Search Console.
 - Local hero photo (2.5); Russian and Tajik store listings (5.2); ad campaign comparison (3.4); UTM links (6.5); team accounts in the PostHog test cohort (6.6).
 

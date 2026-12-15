@@ -11,6 +11,13 @@ export interface ProfessionalSearch {
     sort?: ProfessionalSort;
     page?: number;
     limit?: number;
+    /**
+     * Set by the Services board (lib/service-board.ts) only: search and price
+     * also look at service listings, and a provider with no city is not hidden
+     * by the city filter. /api/professionals leaves it unset, so what live app
+     * versions get from it does not change.
+     */
+    board?: { priceMin?: number; priceMax?: number; requireService?: boolean };
 }
 
 const SORTS: ProfessionalSort[] = ['rating', 'reviews', 'completed', 'newest'];
@@ -69,12 +76,29 @@ export async function searchProfessionals(search: ProfessionalSearch): Promise<P
     // session's zone, so off UTC promotions and plans ended hours early or late.
     const utcNow = Prisma.sql`(now() AT TIME ZONE 'UTC')`;
     const filters: Prisma.Sql[] = [Prisma.sql`u.role = 'PROVIDER'`];
+    const { board } = search;
+    // A service anyone may see, of this provider, matching the extra conditions.
+    const hasService = (conditions: Prisma.Sql[]) => Prisma.sql`EXISTS (SELECT 1 FROM "ProviderService" ps WHERE ${Prisma.join(
+        [Prisma.sql`ps."userId" = u.id AND ps.status = 'ACTIVE' AND ps.category = ANY(u.categories)`, ...conditions], ' AND ')})`;
     if (search.q) {
         const like = `%${search.q.replace(/[\\%_]/g, '\\$&')}%`;
-        filters.push(Prisma.sql`(u."fullName" ILIKE ${like} ESCAPE '\\' OR u.skills ILIKE ${like} ESCAPE '\\' OR u.bio ILIKE ${like} ESCAPE '\\')`);
+        const own = Prisma.sql`u."fullName" ILIKE ${like} ESCAPE '\\' OR u.skills ILIKE ${like} ESCAPE '\\' OR u.bio ILIKE ${like} ESCAPE '\\'`;
+        const listed = board
+            ? Prisma.sql` OR ${hasService([Prisma.sql`(ps.title ILIKE ${like} ESCAPE '\\' OR ps.description ILIKE ${like} ESCAPE '\\' OR ps.subcategory ILIKE ${like} ESCAPE '\\')`])}`
+            : Prisma.empty;
+        filters.push(Prisma.sql`(${own}${listed})`);
     }
     if (search.category) filters.push(Prisma.sql`${search.category} = ANY(u.categories)`);
-    if (search.city) filters.push(Prisma.sql`u.city = ${search.city}`);
+    if (search.city) {
+        filters.push(board ? Prisma.sql`(u.city = ${search.city} OR u.city IS NULL)` : Prisma.sql`u.city = ${search.city}`);
+    }
+    if (board && (board.requireService || board.priceMin !== undefined || board.priceMax !== undefined)) {
+        const conditions: Prisma.Sql[] = [];
+        if (search.category) conditions.push(Prisma.sql`ps.category = ${search.category}`);
+        if (board.priceMin !== undefined) conditions.push(Prisma.sql`ps."priceFrom" >= ${board.priceMin}`);
+        if (board.priceMax !== undefined) conditions.push(Prisma.sql`ps."priceFrom" <= ${board.priceMax}`);
+        filters.push(hasService(conditions));
+    }
     const where = Prisma.join(filters, ' AND ');
 
     // Pinned in the searched category, then promoted, then plan tier — only while plans are live.
@@ -160,12 +184,12 @@ export async function getPublicProfile(id: string, { reviewLimit = 20 } = {}) {
             bio: null, skills: null, experienceYears: null, city: null, categories: [], isVerified: false,
             completedCount: 0, avgRating: 0, reviewCount: 0,
             ratingBreakdown: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as PublicProfile['ratingBreakdown'],
-            reviews: [], portfolio: [], tier: null,
+            reviews: [], portfolio: [], tier: null, services: [],
         };
     }
 
     const visible = { reviewedId: id, hidden: false };
-    const [completedCount, byRating, reviews, portfolio, tier] = await Promise.all([
+    const [completedCount, byRating, reviews, portfolio, tier, services] = await Promise.all([
         prisma.task.count({ where: { assignedUserId: id, status: 'COMPLETED' } }),
         prisma.review.groupBy({ by: ['rating'], where: visible, _count: { rating: true } }),
         prisma.review.findMany({
@@ -184,6 +208,11 @@ export async function getPublicProfile(id: string, { reviewLimit = 20 } = {}) {
             select: { id: true, title: true, description: true, images: true, order: true },
         }),
         getActiveTier(id),
+        prisma.providerService.findMany({
+            where: { userId: id, status: 'ACTIVE', category: { in: user.categories } },
+            orderBy: { createdAt: 'asc' },
+            select: { id: true, category: true, subcategory: true, title: true, priceFrom: true, description: true, images: true },
+        }),
     ]);
 
     const ratingBreakdown: PublicProfile['ratingBreakdown'] = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -196,5 +225,5 @@ export async function getPublicProfile(id: string, { reviewLimit = 20 } = {}) {
     }
     const avgRating = reviewCount ? Math.round((ratingSum / reviewCount) * 10) / 10 : 0;
 
-    return { ...user, completedCount, avgRating, reviewCount, ratingBreakdown, reviews, portfolio, tier };
+    return { ...user, completedCount, avgRating, reviewCount, ratingBreakdown, reviews, portfolio, tier, services };
 }

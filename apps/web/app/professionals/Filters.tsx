@@ -6,63 +6,65 @@ import { useTranslation } from '@/lib/i18n';
 import { useAdoptTypedValue } from '@/lib/useHydrated';
 import styles from './professionals.module.css';
 
-const SORTS = ['rating', 'reviews', 'completed', 'newest'] as const;
-
 /**
- * Search box, category/city filters and sort for /professionals. Writes canonical values to the URL.
+ * Search box, price range and city for /professionals. Writes canonical values to the URL;
+ * categories are plain links on the page.
  * ponytail: a GET form on purpose (unlike login-style forms, which are POST): before hydration a
  * native submit is a working search, and nothing here is secret.
  */
-export default function Filters({ categories, cities }: { categories: string[]; cities: string[] }) {
+export default function Filters({ cities, city }: { cities: string[]; city: string }) {
     const { t, tr } = useTranslation();
     const router = useRouter();
     const params = useSearchParams();
     const [q, setQ] = useState(params.get('q') ?? '');
+    const [priceMin, setPriceMin] = useState(params.get('priceMin') ?? '');
+    const [priceMax, setPriceMax] = useState(params.get('priceMax') ?? '');
     const qRef = useRef<HTMLInputElement>(null);
+    const minRef = useRef<HTMLInputElement>(null);
+    const maxRef = useRef<HTMLInputElement>(null);
     useAdoptTypedValue(qRef, setQ);
+    useAdoptTypedValue(minRef, setPriceMin);
+    useAdoptTypedValue(maxRef, setPriceMax);
 
-    const apply = (key: string, value: string) => {
+    const apply = (changes: Record<string, string>) => {
         const next = new URLSearchParams(params.toString());
-        if (value) next.set(key, value); else next.delete(key);
+        for (const [key, value] of Object.entries(changes)) if (value) next.set(key, value); else next.delete(key);
         next.delete('page'); // a new filter starts from the first page
         const qs = next.toString();
         router.replace(qs ? `/professionals?${qs}` : '/professionals');
     };
 
+    const price = (id: string, name: string, ref: React.RefObject<HTMLInputElement | null>, value: string, set: (v: string) => void, label: string) => (
+        <div className={styles.field}>
+            <label htmlFor={id} className={styles.label}>{label}</label>
+            <input id={id} ref={ref} name={name} className={styles.input} inputMode="numeric" value={value} maxLength={8}
+                onChange={(e) => set(e.target.value.replace(/\D/g, ''))} />
+        </div>
+    );
+
     return (
         <form className={styles.filters} role="search" method="get" action="/professionals"
-            onSubmit={(e) => { e.preventDefault(); apply('q', q.trim()); }}>
+            onSubmit={(e) => { e.preventDefault(); apply({ q: q.trim(), priceMin, priceMax }); }}>
             <div className={styles.search}>
                 <div className={styles.field} style={{ flex: 1 }}>
                     <label htmlFor="pro-q" className={styles.label}>{t('professionals.searchLabel')}</label>
                     <input id="pro-q" ref={qRef} name="q" className={styles.input} type="search" value={q} maxLength={100}
-                        placeholder={t('professionals.searchPlaceholder')} onChange={(e) => setQ(e.target.value)} />
+                        placeholder={t('services.searchPlaceholder')} onChange={(e) => setQ(e.target.value)} />
                 </div>
                 <button type="submit" className="btn btn-primary" style={{ alignSelf: 'end' }}>{t('professionals.searchBtn')}</button>
             </div>
 
-            <div className={styles.field}>
-                <label htmlFor="pro-category" className={styles.label}>{t('professionals.category')}</label>
-                <select id="pro-category" name="category" className={styles.input} value={params.get('category') ?? ''} onChange={(e) => apply('category', e.target.value)}>
-                    <option value="">{t('professionals.allCategories')}</option>
-                    {categories.map(c => <option key={c} value={c}>{tr(c)}</option>)}
-                </select>
-            </div>
+            {price('pro-min', 'priceMin', minRef, priceMin, setPriceMin, t('services.priceMin'))}
+            {price('pro-max', 'priceMax', maxRef, priceMax, setPriceMax, t('services.priceMax'))}
 
             <div className={styles.field}>
                 <label htmlFor="pro-city" className={styles.label}>{t('professionals.city')}</label>
-                <select id="pro-city" name="city" className={styles.input} value={params.get('city') ?? ''} onChange={(e) => apply('city', e.target.value)}>
-                    <option value="">{t('professionals.allCities')}</option>
+                <select id="pro-city" name="city" className={styles.input} value={city} onChange={(e) => apply({ city: e.target.value })}>
+                    <option value="all">{t('professionals.allCities')}</option>
                     {cities.map(c => <option key={c} value={c}>{tr(c)}</option>)}
                 </select>
             </div>
-
-            <div className={styles.field}>
-                <label htmlFor="pro-sort" className={styles.label}>{t('professionals.sortLabel')}</label>
-                <select id="pro-sort" name="sort" className={styles.input} value={params.get('sort') ?? 'rating'} onChange={(e) => apply('sort', e.target.value === 'rating' ? '' : e.target.value)}>
-                    {SORTS.map(s => <option key={s} value={s}>{t(`professionals.sort_${s}`)}</option>)}
-                </select>
-            </div>
+            {params.get('category') && <input type="hidden" name="category" value={params.get('category')!} />}
         </form>
     );
 }

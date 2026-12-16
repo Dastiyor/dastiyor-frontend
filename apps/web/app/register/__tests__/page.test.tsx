@@ -43,6 +43,17 @@ async function enterCode() {
 }
 
 describe('/register', () => {
+    it('fills in a number carried over from sign-in, and says why, until it is changed', async () => {
+        sessionStorage.setItem('signup_phone', '901234567');
+        render(<RegisterPage />);
+        expect(await screen.findByDisplayValue('901234567')).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent('auth.newNumberSignUp');
+        expect(sessionStorage.getItem('signup_phone')).toBeNull();
+
+        fireEvent.change(screen.getByLabelText('auth.phone'), { target: { value: '907654321' } });
+        expect(screen.queryByRole('status')).toBeNull();
+    });
+
     it('asks the role last, and sends it with the ticket', async () => {
         render(<RegisterPage />);
         expect(screen.queryByText('auth.iWantToFind')).toBeNull();

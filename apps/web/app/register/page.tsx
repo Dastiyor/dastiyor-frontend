@@ -17,6 +17,7 @@ import { useTranslation } from '@/lib/i18n';
 import { useAdoptTypedValue, useHydrated } from '@/lib/useHydrated';
 import { safeRedirect, withRedirect } from '@/lib/safe-redirect';
 import { AnalyticsEvent, track } from '@/lib/analytics';
+import { takeSignupPhone } from '@/lib/signup-handover';
 
 /** Without a role yet, each button leads to the role choice first: the server would default to customer. */
 function OAuthButtons({ role, redirect }: { role: Role; redirect: string }) {
@@ -109,11 +110,20 @@ function RegisterContent() {
     // account is only created once the code comes back with it.
     const [pending, setPending] = useState<{ fullName: string; email: string; phone: string } | null>(null);
     const [step, setStep] = useState<'form' | 'code' | 'role'>('form');
+    // The number carried over from sign-in, while the field still holds it.
+    const [handedOver, setHandedOver] = useState('');
     // From verify-check: proof the number passed its code, sent with the role.
     const [ticket, setTicket] = useState<{ phone: string; value: string } | null>(null);
     const [code, setCode] = useState('');
     const router = useRouter();
     const { t, tError } = useTranslation();
+
+    useEffect(() => {
+        const digits = takeSignupPhone();
+        if (!digits) return;
+        setPhoneLocal(digits);
+        setHandedOver(digits);
+    }, []);
 
     useEffect(() => {
         fetch('/api/auth/me').then(res => {
@@ -286,6 +296,15 @@ function RegisterContent() {
                 }}>
                     {error}
                 </div>
+            )}
+
+            {view === 'form' && handedOver !== '' && handedOver === phoneLocal && (
+                <p role="status" style={{
+                    backgroundColor: '#EFF6FF', color: '#1E40AF', padding: '12px',
+                    borderRadius: '8px', margin: '0 0 20px', fontSize: '0.9rem',
+                }}>
+                    {t('auth.newNumberSignUp')}
+                </p>
             )}
 
             {view === 'oauth' ? (

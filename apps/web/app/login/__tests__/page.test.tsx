@@ -2,8 +2,9 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import LoginPage from '../page';
 
 let query = '';
+const push = jest.fn();
 jest.mock('next/navigation', () => ({
-    useRouter: () => ({ replace: jest.fn(), push: jest.fn() }),
+    useRouter: () => ({ replace: jest.fn(), push }),
     useSearchParams: () => new URLSearchParams(query),
 }));
 jest.mock('next/link', () => ({ __esModule: true, default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => <a href={href} {...rest}>{children}</a> }));
@@ -18,6 +19,8 @@ let sendResponse: { status: number; body: unknown };
 const posted: unknown[] = [];
 beforeEach(() => {
     posted.length = 0;
+    push.mockClear();
+    sessionStorage.clear();
     global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
         if (url === '/api/auth/login') {
             posted.push(JSON.parse(String(init?.body)));
@@ -63,8 +66,8 @@ describe('/login', () => {
         expect(screen.queryByText('auth.createAccountQuestion')).toBeNull();
     });
 
-    async function requestCode() {
-        query = '';
+    async function requestCode(search = '') {
+        query = search;
         render(<LoginPage />);
         const field = await screen.findByLabelText('auth.phone');
         fireEvent.change(field, { target: { value: '901234567' } });
@@ -93,6 +96,15 @@ describe('/login', () => {
         await requestCode();
         expect(await screen.findByText('auth.createAccountQuestion')).toBeInTheDocument();
         expect(screen.queryByLabelText('auth.verifyPhoneCodeLabel')).toBeNull();
+        expect(push).not.toHaveBeenCalled();
+    });
+
+    it('sends a new number on to signup, filled in, when posting a task', async () => {
+        sendResponse = { status: 404, body: { error: 'Этот номер не зарегистрирован', code: 'ACCOUNT_NOT_FOUND' } };
+        await requestCode('redirect=%2Fcreate-task');
+        await waitFor(() => expect(push).toHaveBeenCalledWith('/register?type=customer&redirect=%2Fcreate-task'));
+        expect(sessionStorage.getItem('signup_phone')).toBe('901234567');
+        expect(screen.queryByText('auth.createAccountQuestion')).toBeNull();
     });
 });
 

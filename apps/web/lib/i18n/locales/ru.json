@@ -228,6 +228,7 @@
     "codeLoginSubtitle": "Введите номер телефона — мы пришлём код в SMS",
     "phoneConfirmedLastStep": "Номер подтверждён. Последний шаг:",
     "createAccountQuestion": "Создать аккаунт?",
+    "newNumberSignUp": "Этот номер ещё не зарегистрирован. Создайте аккаунт — ваше задание сохранено.",
     "identifierPlaceholder": "Телефон или email",
     "identifierLabel": "Телефон или email",
     "validatingResetLink": "Проверяем ссылку...",

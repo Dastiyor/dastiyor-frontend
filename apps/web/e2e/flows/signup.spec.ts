@@ -55,6 +55,19 @@ test('a customer signs up: form, SMS code, role, signed in', async ({ page }) =>
     await expect(page).toHaveURL(/\/customer$/);
 });
 
+test('a new number entered to publish a task goes on to signup, filled in', async ({ page }) => {
+    // Nobody has this number, and asking for a login code sends nothing.
+    const unknown = '900000001';
+    await open(page, '/login?redirect=/create-task');
+    await page.locator('#login-phone').fill(unknown);
+    await page.getByRole('button', { name: 'Получить код' }).click();
+
+    await page.waitForURL(url => url.pathname === '/register');
+    expect(new URL(page.url()).search).toBe('?type=customer&redirect=%2Fcreate-task');
+    await expect(page.locator('#reg-phone')).toHaveValue(unknown);
+    await expect(page.getByRole('status')).toContainText('Этот номер ещё не зарегистрирован');
+});
+
 test('a number that already has an account cannot sign up again', async ({ page }) => {
     await fillSignupForm(page, 'customer', e2eEmail('signup-duplicate'));
     await expect(page.getByText('Пользователь с таким номером телефона уже существует')).toBeVisible();

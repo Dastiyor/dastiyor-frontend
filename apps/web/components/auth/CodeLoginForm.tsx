@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import OtpInput from '@/components/auth/OtpInput';
 import PhoneField from '@/components/auth/PhoneField';
 import ResendCodeButton from '@/components/auth/ResendCodeButton';
@@ -8,6 +9,8 @@ import { useTranslation } from '@/lib/i18n';
 import { useAdoptTypedValue, useHydrated } from '@/lib/useHydrated';
 import { localPhoneDigits } from '@/lib/phone-input';
 import { finishLogin } from '@/lib/dashboard-redirect';
+import { saveSignupPhone } from '@/lib/signup-handover';
+import { withRedirect } from '@/lib/safe-redirect';
 
 /** Phone number, then the SMS code. No password. */
 export default function CodeLoginForm({ onError, redirect }: {
@@ -20,12 +23,14 @@ export default function CodeLoginForm({ onError, redirect }: {
     const [isLoading, setIsLoading] = useState(false);
     const hydrated = useHydrated();
     const phoneRef = useRef<HTMLInputElement>(null);
+    const leaving = useRef(false);
     useAdoptTypedValue(phoneRef, value => setPhone(localPhoneDigits(value)));
     const { t, tError } = useTranslation();
+    const router = useRouter();
     const fullPhone = `+992${phone}`;
 
     /** The response when the request succeeded; otherwise null, the error already shown. */
-    async function post(url: string, body: object): Promise<Response | null> {
+    async function post(url: string, body: object, handled?: (code?: string) => boolean): Promise<Response | null> {
         onError('');
         try {
             const res = await fetch(url, {
@@ -35,6 +40,7 @@ export default function CodeLoginForm({ onError, redirect }: {
             });
             if (res.ok) return res;
             const json = await res.json();
+            if (handled?.(json.code)) return null;
             onError(tError(json.error) || t('common.somethingWentWrong'), json.code);
         } catch {
             onError(t('auth.networkError'));
@@ -42,7 +48,19 @@ export default function CodeLoginForm({ onError, redirect }: {
         return null;
     }
 
-    const sendCode = async () => Boolean(await post('/api/auth/verify-send', { phone: fullPhone, type: 'LOGIN' }));
+    /**
+     * Someone posting a task with a number that has no account is a new customer:
+     * on to signup with the number filled in. The task draft is in localStorage.
+     */
+    function signUpInstead(code?: string): boolean {
+        if (code !== 'ACCOUNT_NOT_FOUND' || redirect !== '/create-task') return false;
+        leaving.current = true;
+        saveSignupPhone(phone);
+        router.push(withRedirect('/register?type=customer', redirect));
+        return true;
+    }
+
+    const sendCode = async () => Boolean(await post('/api/auth/verify-send', { phone: fullPhone, type: 'LOGIN' }, signUpInstead));
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -52,6 +70,8 @@ export default function CodeLoginForm({ onError, redirect }: {
             if (await sendCode()) {
                 setCode('');
                 setStep('code');
+            } else if (leaving.current) {
+                return; // stays busy while the signup page loads
             }
         } else {
             const res = await post('/api/auth/login/code', { phone: fullPhone, code });

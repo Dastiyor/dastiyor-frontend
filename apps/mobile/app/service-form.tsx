@@ -14,6 +14,8 @@ import { api, uploadFile } from '@/lib/api-client';
 import { track, AnalyticsEvent } from '@/lib/analytics';
 import { Alert } from '@/lib/dialog';
 import { findContactDetail } from '@/lib/contact-details';
+import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
+import { useKeyboardAwareScroll } from '@/lib/useKeyboardAwareScroll';
 
 const MAX_PHOTOS = 4;
 
@@ -25,6 +27,9 @@ export default function ServiceFormScreen() {
   const { t, tr } = useLanguage();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // Android: room to scroll past the keyboard, and the focused field kept above it.
+  const keyboardOffset = useKeyboardOffset();
+  const kbScroll = useKeyboardAwareScroll();
   const navigation = useNavigation();
   const s = t.services;
   const [categories, setCategories] = useState<string[] | null>(null);
@@ -126,7 +131,7 @@ export default function ServiceFormScreen() {
   const label = (text: string) => <Text style={[styles.label, { color: colors.text }]}>{text}</Text>;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, gap: 10 }}
+    <ScrollView {...kbScroll} style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 + keyboardOffset, gap: 10 }}
       keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       {categories.length === 0 ? (
         <Text style={{ color: colors.textSecondary }}>{s.needCategory}</Text>

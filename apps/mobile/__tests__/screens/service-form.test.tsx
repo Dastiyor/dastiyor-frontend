@@ -94,6 +94,16 @@ describe('ServiceFormScreen', () => {
     expect(view.getByDisplayValue('Замена крана')).toBeTruthy();
   });
 
+  it('says why it cannot publish yet', async () => {
+    const view = screen();
+    await waitFor(() => view.getByLabelText(s.name));
+    expect(view.getByText(s.titleShort)).toBeTruthy();
+
+    fireEvent.changeText(view.getByLabelText(s.name), 'Замена крана');
+
+    expect(view.queryByText(s.titleShort)).toBeNull();
+  });
+
   it('fills the form and patches when editing', async () => {
     mockRouteParams = { id: 's1' };
     (api.patch as jest.Mock).mockResolvedValue({});

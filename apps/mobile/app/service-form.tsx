@@ -34,6 +34,7 @@ export default function ServiceFormScreen() {
   const [description, setDescription] = useState(params.description ?? '');
   const [images, setImages] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => { if (id) navigation.setOptions({ title: s.editTitle }); }, [id, navigation, s.editTitle]);
 
@@ -84,6 +85,7 @@ export default function ServiceFormScreen() {
     });
     if (picked.canceled) return;
     setBusy(true);
+    setUploading(true);
     try {
       for (const asset of picked.assets.slice(0, room)) {
         const url = await uploadFile(asset.uri);
@@ -93,11 +95,14 @@ export default function ServiceFormScreen() {
       Alert.alert(t.common.error, (e as Error).message);
     } finally {
       setBusy(false);
+      setUploading(false);
     }
   }
 
   const hasContacts = findContactDetail(`${title}\n${description}`) !== null;
   const blocked = busy || hasContacts || !category || title.trim().length < 5;
+  // Why the button is off, next to the button. The category and contact warnings are already on screen.
+  const waitingFor = uploading ? s.uploading : title.trim().length < 5 ? s.titleShort : null;
 
   async function save() {
     setBusy(true);
@@ -162,6 +167,8 @@ export default function ServiceFormScreen() {
         ) : null}
       </View>
 
+      {waitingFor ? <Text style={[styles.hint, { color: colors.textSecondary }]}>{waitingFor}</Text> : null}
+
       <GradientButton style={[styles.submit, blocked && { opacity: 0.6 }]} onPress={save} disabled={blocked} accessibilityRole="button">
         <Text style={styles.submitText}>{id ? s.save : s.publish}</Text>
       </GradientButton>
@@ -173,6 +180,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '700', marginTop: 6 },
   input: { borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 15 },
   warning: { color: '#B45309', fontSize: 13 },
+  hint: { fontSize: 13, textAlign: 'center', marginTop: 8 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   thumb: { width: 72, height: 72, borderRadius: 8 },
   thumbX: { position: 'absolute', top: -6, right: -6 },

@@ -139,7 +139,8 @@ export default function ProviderProfileScreen() {
         </TouchableOpacity>
       ) : null}
 
-      <View style={styles.tabs}>
+      {/* One row: long labels (Tajik) scroll sideways instead of wrapping. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabs} contentContainerStyle={styles.tabsRow}>
         {tabs.map((x) => (
           <TouchableOpacity
             key={x.key}
@@ -151,7 +152,7 @@ export default function ProviderProfileScreen() {
             <Text style={[styles.tabText, { color: tab === x.key ? '#fff' : colors.text }]}>{`${x.label} · ${x.count}`}</Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
 
       {tab === 'services' ? <ProviderServiceList services={services} openId={openService} /> : null}
       {tab === 'portfolio' ? <ProviderProfileSections profile={profile} labels={pv} tr={tr} locale={locale} parts={['portfolio']} /> : null}
@@ -184,7 +185,8 @@ export default function ProviderProfileScreen() {
 const styles = StyleSheet.create({
   offerBtn: { marginHorizontal: 16, marginBottom: 12, borderWidth: 2, borderRadius: 12, padding: 14, alignItems: 'center' },
   offerBtnText: { fontSize: 15, fontWeight: '700' },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 16, marginBottom: 12 },
+  tabs: { flexGrow: 0, marginBottom: 12 },
+  tabsRow: { gap: 8, paddingHorizontal: 16 },
   tab: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 },
   tabText: { fontSize: 13, fontWeight: '700' },
   container: { flex: 1 },

@@ -51,10 +51,10 @@ export function ServiceCardItem({ card, variant = 'row', source }: {
             <>
               <Icon name="star" size={12} color="#F59E0B" />
               <Text style={styles.rating}>{card.avgRating.toFixed(1)}</Text>
-              {tile ? null : <Text style={[styles.meta, { color: colors.textSecondary }]}>{`· ${card.reviewCount} ${plural(card.reviewCount, locale, t.provider.reviews)}`}</Text>}
+              {tile ? null : <Text style={[styles.label, { color: colors.textSecondary }]}>{`· ${card.reviewCount} ${plural(card.reviewCount, locale, t.provider.reviews)}`}</Text>}
             </>
           ) : (
-            <Text style={[styles.meta, { color: colors.textTertiary }]}>{s.newPro}</Text>
+            <Text style={[styles.label, { color: colors.textTertiary }]}>{s.newPro}</Text>
           )}
         </View>
         {!tile && card.moreCount > 0 ? <Text style={[styles.more, { color: colors.accent }]}>{`${s.more}: ${card.moreCount}`}</Text> : null}
@@ -73,7 +73,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 15, fontWeight: '700' },
   price: { fontSize: 14, fontWeight: '700' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
+  // The provider's name is what gives way when the line is too long.
   meta: { fontSize: 12, flexShrink: 1 },
+  label: { fontSize: 12, flexShrink: 0 },
   rating: { fontSize: 12, fontWeight: '700', color: '#B45309' },
   more: { fontSize: 12, fontWeight: '700' },
 });

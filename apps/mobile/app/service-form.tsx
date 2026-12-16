@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from 'react-native';
-import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import type { MyServicesResponse } from '@dastiyor/types';
@@ -57,6 +57,21 @@ export default function ServiceFormScreen() {
     // Load once per screen; a language change mid-edit must not wipe what was typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Back from Edit profile: the categories there may have changed. Only they are
+  // read again, so nothing typed here is lost.
+  const editingProfile = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (!editingProfile.current) return;
+    editingProfile.current = false;
+    api.get<{ user: { categories: string[] } }>('/api/profile')
+      .then((profile) => {
+        const own = profile.user.categories ?? [];
+        setCategories(own);
+        setCategory((current) => (own.includes(current) ? current : own[0] ?? ''));
+      })
+      .catch((e) => Alert.alert(t.common.error, (e as Error).message));
+  }, [t.common.error]));
 
   async function addPhotos() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -117,7 +132,7 @@ export default function ServiceFormScreen() {
           <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{s.fromProfile}</Text>
         </>
       )}
-      <TouchableOpacity onPress={() => router.push('/edit-profile')} accessibilityRole="button">
+      <TouchableOpacity onPress={() => { editingProfile.current = true; router.push('/edit-profile'); }} accessibilityRole="button">
         <Text style={{ color: colors.accent, fontWeight: '700' }}>{s.editProfile}</Text>
       </TouchableOpacity>
 

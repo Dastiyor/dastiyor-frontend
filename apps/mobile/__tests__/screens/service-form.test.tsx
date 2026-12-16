@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { api } from '@/lib/api-client';
 import { getTranslations } from '@/lib/i18n';
@@ -8,10 +8,13 @@ import { router } from 'expo-router';
 import { track } from '@/lib/analytics';
 
 let mockRouteParams: Record<string, string> = {};
+// The screen's focus callback, so a test can "come back" from another screen.
+let mockFocus: () => void = () => {};
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: () => mockRouteParams,
   useNavigation: () => ({ setOptions: jest.fn() }),
+  useFocusEffect: (callback: () => void) => { mockFocus = callback; },
 }));
 jest.mock('@/lib/api-client', () => ({ api: { get: jest.fn(), post: jest.fn(), patch: jest.fn() }, uploadFile: jest.fn() }));
 jest.mock('@/lib/dialog', () => ({ Alert: { alert: jest.fn() } }));
@@ -73,6 +76,22 @@ describe('ServiceFormScreen', () => {
     fireEvent.press(view.getByText(s.publish));
 
     expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('picks up categories added in the profile and keeps what was typed', async () => {
+    let categories: string[] = [];
+    get.mockImplementation(() => Promise.resolve({ user: { categories } }));
+    const view = screen();
+    await waitFor(() => view.getByText(s.needCategory));
+    fireEvent.changeText(view.getByLabelText(s.name), 'Замена крана');
+
+    fireEvent.press(view.getByText(s.editProfile));
+    categories = ['Сантехника'];
+    await act(async () => mockFocus());
+
+    expect(view.queryByText(s.needCategory)).toBeNull();
+    expect(view.getByText('Сантехника')).toBeTruthy();
+    expect(view.getByDisplayValue('Замена крана')).toBeTruthy();
   });
 
   it('fills the form and patches when editing', async () => {

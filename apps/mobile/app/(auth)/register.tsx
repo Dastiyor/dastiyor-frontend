@@ -12,6 +12,7 @@ import { Text } from '@/components/AppText';
 import { Link } from 'expo-router';
 import { goBack } from '@/lib/nav';
 import { leaveAuth } from '@/lib/auth-return';
+import { takeSignupPhone } from '@/lib/signup-handover';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
 import { AUTH_CLOSE_SIZE, useAuthTopSpacing } from '@/lib/authLayout';
@@ -65,7 +66,9 @@ export default function RegisterScreen() {
   const r = t.register;
 
   const [fullName, setFullName] = useState('');
-  const [phoneLocal, setPhoneLocal] = useState(''); // digits only, 9 max
+  // A number carried over from sign-in wins over the one in an older draft.
+  const [handedPhone] = useState(takeSignupPhone);
+  const [phoneLocal, setPhoneLocal] = useState(handedPhone); // digits only, 9 max
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [pwIssues, setPwIssues] = useState<string[]>([]);
@@ -99,11 +102,11 @@ export default function RegisterScreen() {
         if (!raw) return;
         const draft = JSON.parse(raw) as Partial<RegistrationDraft>;
         if (draft.fullName) setFullName(draft.fullName);
-        if (draft.phoneLocal) setPhoneLocal(draft.phoneLocal);
+        if (draft.phoneLocal && !handedPhone) setPhoneLocal(draft.phoneLocal);
         if (draft.legalAccepted) setLegalAccepted(true);
       })
       .catch(() => {});
-  }, []);
+  }, [handedPhone]);
 
   useEffect(() => {
     if (!fullName && !phoneLocal && !legalAccepted) return;

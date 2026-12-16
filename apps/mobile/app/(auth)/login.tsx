@@ -12,6 +12,7 @@ import { Text } from '@/components/AppText';
 import { Link, router } from 'expo-router';
 import { goBack } from '@/lib/nav';
 import { leaveAuth } from '@/lib/auth-return';
+import { handPhoneToSignup } from '@/lib/signup-handover';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardOffset } from '@/lib/useKeyboardOffset';
 import { AUTH_CLOSE_SIZE, useAuthTopSpacing } from '@/lib/authLayout';
@@ -121,7 +122,16 @@ export default function LoginScreen() {
       // The server's message is the headline ("This number is not registered").
       Alert.alert(message, L.notFoundHint, [
         { text: t.common.cancel, style: 'cancel' },
-        { text: L.createAccount, onPress: () => router.push('/(auth)/register') },
+        {
+          text: L.createAccount,
+          onPress: () => {
+            // The number that was refused: from the code form, or typed as the login.
+            const typed = method === 'code' ? phoneLocal
+              : identifier.includes('@') ? '' : localPhoneDigits(identifier);
+            if (typed.length === 9) handPhoneToSignup(typed);
+            router.push('/(auth)/register');
+          },
+        },
       ], { icon: 'error' });
       return;
     }

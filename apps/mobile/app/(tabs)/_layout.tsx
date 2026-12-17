@@ -10,10 +10,9 @@ import { api } from '@/lib/api-client';
 import { TabBar } from '@/components/TabBar';
 import { BACK_PRESS_TIMEOUT_MS, BADGE_POLL_MS } from '@/lib/constants';
 
-// Each role's main screen right after Home. Customers hire, so the task feed drops off their bar
-// (Home's search and "See all" still open it) to make room for the "+" in the middle.
-const CUSTOMER_TABS = ['index', 'professionals', 'my', 'messages'];
-const PROVIDER_TABS = ['index', 'tasks', 'my', 'messages', 'professionals'];
+// Both roles share one bar: the task feed is not a tab (Home's search and "See all" open it), and
+// the "+" in the middle creates a task for customers and a service for providers.
+const TABS = ['index', 'professionals', 'my', 'messages'];
 
 type Conversation = { partnerId: string; partnerName: string; taskId?: string; unreadCount: number; lastMessage: string };
 
@@ -116,9 +115,9 @@ export default function TabLayout() {
       tabBar={(props) => (
         <TabBar
           {...props}
-          order={isCustomer ? CUSTOMER_TABS : PROVIDER_TABS}
-          onCreate={isCustomer ? () => router.push('/create-task') : undefined}
-          createLabel={t.my.createTask}
+          order={TABS}
+          onCreate={() => router.push(isCustomer ? '/create-task' : '/service-form')}
+          createLabel={isCustomer ? t.my.createTask : t.services.add}
         />
       )}
       screenOptions={{

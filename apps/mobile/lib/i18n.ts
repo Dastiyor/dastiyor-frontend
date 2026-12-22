@@ -8,6 +8,12 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 
 const translations = {
   en: {
+    appUpdate: {
+      updating: 'Updating Dastiyor…',
+      ready: 'Update ready',
+      restart: 'Restart',
+      later: 'Later',
+    },
     draftReminder: {
       title: 'Your task is not published yet',
       body: 'Open the app to finish it and get responses.',
@@ -755,6 +761,12 @@ const translations = {
     },
   },
   ru: {
+    appUpdate: {
+      updating: 'Обновляем Dastiyor…',
+      ready: 'Обновление готово',
+      restart: 'Перезапустить',
+      later: 'Позже',
+    },
     draftReminder: {
       title: 'Задание ещё не опубликовано',
       body: 'Откройте приложение, чтобы закончить его и получить отклики.',
@@ -1501,6 +1513,12 @@ const translations = {
     },
   },
   tj: {
+    appUpdate: {
+      updating: 'Dastiyor нав карда мешавад…',
+      ready: 'Навсозӣ омода аст',
+      restart: 'Аз нав кушодан',
+      later: 'Баъдтар',
+    },
     draftReminder: {
       title: 'Вазифа ҳанӯз нашр нашудааст',
       body: 'Барномаро кушоед, то онро ба анҷом расонед ва дархостҳо гиред.',

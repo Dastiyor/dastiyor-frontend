@@ -12,6 +12,7 @@ import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
 import { NotifPrefsProvider } from '@/contexts/NotifPrefsContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { FONT_FAMILY } from '@/components/AppText';
+import { AppUpdate } from '@/components/AppUpdate';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { DialogHost } from '@/lib/dialog';
 import { HeaderBackArrow } from '@/components/HeaderBackArrow';
@@ -142,7 +143,9 @@ export default function RootLayout() {
         <ToastProvider>
         <NotifPrefsProvider>
         <AuthProvider>
-          <ThemedStack />
+          <AppUpdate>
+            <ThemedStack />
+          </AppUpdate>
           <OfflineBanner />
           <DialogHost />
         </AuthProvider>

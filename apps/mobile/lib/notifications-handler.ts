@@ -154,6 +154,20 @@ export async function initNotificationHandlers(): Promise<void> {
   );
 }
 
+/** Whether a notification tap started the app. */
+export async function wasOpenedFromNotification(): Promise<boolean> {
+  return !!(await loadNotificationsModule()?.getLastNotificationResponseAsync?.());
+}
+
+/** Forget the last tap, which would otherwise be followed again after the app reloads itself. */
+export async function clearLastNotificationTap(): Promise<void> {
+  try {
+    await loadNotificationsModule()?.clearLastNotificationResponseAsync?.();
+  } catch {
+    /* the native module cannot clear it */
+  }
+}
+
 /** Test-only reset. */
 export function __resetNotificationHandlersForTests() {
   initialized = false;
